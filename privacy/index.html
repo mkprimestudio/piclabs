@@ -1,0 +1,35 @@
+<!doctype html><html lang="en"><head><script>window.PLROOT=(location.pathname==="/piclabs"||location.pathname.indexOf("/piclabs/")===0)?"/piclabs":"";</script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Privacy | piclabs tools</title><meta name="description" content="What stays on your device, and the one thing that leaves the browser: the text the OCR tools send to be corrected."><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%232b4eff'/%3E%3Ccircle cx='11' cy='11' r='5' fill='%23ff3d81'/%3E%3C/svg%3E"><meta name="theme-color" content="#f3f1ec"><link rel="manifest" href="../manifest.webmanifest"><link rel="apple-touch-icon" href="../icons/apple-touch-icon-180.png"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;800&family=Figtree:wght@400;600&display=swap" rel="stylesheet"><script>(function(){try{var t=localStorage.getItem("pl_theme")||"system";if(t!=="system")document.documentElement.setAttribute("data-theme",t);var l=localStorage.getItem("pl_lang")||"en";document.documentElement.lang=l;document.documentElement.dir=l==="ar"?"rtl":"ltr"}catch(e){}})();</script><link rel="stylesheet" href="../style.css?v=2026-12-07k47"><link rel="canonical" href="https://piclabs.app/privacy"><meta property="og:type" content="website"><meta property="og:site_name" content="piclabs tools"><meta property="og:title" content="Privacy | piclabs tools"><meta property="og:description" content="What piclabs tools keeps, what it does not, and the one place text leaves your browser."><meta property="og:image" content="https://piclabs.app/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="piclabs tools - every file tool, right in your browser"><meta property="og:locale" content="en_US"><meta property="og:locale:alternate" content="ar_EG"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Privacy | piclabs tools"><meta name="twitter:description" content="What piclabs tools keeps, what it does not, and the one place text leaves your browser."><meta name="twitter:image" content="https://piclabs.app/og.png"></head><body data-page="privacy">
+<main class="wrap" style="max-width:760px;padding:28px 18px 60px">
+<p><a href="../">&larr; All tools</a></p>
+<div id="en">
+<h1>Privacy</h1>
+<p>Short version: your files stay on your device. The only thing that leaves the browser is the text the OCR tools read, and only to correct it.</p>
+<h2>Everything runs in your browser</h2>
+<p>Each tool opens your file inside the tab. The picture, the PDF, the spreadsheet, the archive: none of them are uploaded to us, and none of them are stored on a server.</p>
+<h2>The one exception: AI text correction</h2>
+<p>The image-to-text tools (Image to Text and PDF OCR) can tidy up the text they read with an AI model. When that runs, the text that was read is sent to piclabs.app and passed to Google's Gemini API, which returns the corrected text. The picture or the PDF is never sent, and the page it came from stays on your device.</p>
+<h2>What is sent</h2>
+<p>Only the text. Not the image, not the PDF, not the file name, not who you are. There is no sign-in, so nothing ties a correction to a person. A browser can make 20 corrections a day.</p>
+<h2>Keeping it local</h2>
+<p>The correction starts on its own as soon as the OCR has text, so you see the clean version first. The raw reading is always kept under "Before" and one tap puts it back. If you would rather nothing left the device at all, use the tools that do not correct text: every other tool on the site runs entirely inside the tab, and works offline once the page has loaded.</p>
+<h2>Counting visits</h2>
+<p>We count visits with Cloudflare's analytics, which does not use cookies and does not follow you around the web. We do not track what you do inside a tool.</p>
+<p style="color:var(--mute);font-size:.9rem;margin-top:26px">Last updated 7 December 2026.</p>
+</div>
+<div id="ar" lang="ar" dir="rtl" hidden>
+<h1>الخصوصية</h1>
+<p>باختصار: ملفاتك بتفضل على جهازك. الحاجة الوحيدة اللي بتخرج من المتصفح هي النص اللي أدوات تحويل الصور لنص بتقراه، وبس عشان يتصحّح.</p>
+<h2>كل حاجة بتشتغل جوه متصفحك</h2>
+<p>كل أداة بتفتح ملفك جوه التاب. الصورة، الـPDF، الشيت، الأرشيف: مفيش حاجة منهم بتترفع عندنا، ومفيش حاجة منهم بتتخزن على سيرفر.</p>
+<h2>الاستثناء الوحيد: تصحيح النص بالذكاء الاصطناعي</h2>
+<p>أدوات تحويل الصور لنص (Image to Text و PDF OCR) بتظبط النص اللي قرأته بموديل ذكاء اصطناعي. لما ده يشتغل، النص اللي اتقرا بيتبعت لـ piclabs.app وبعدها لـ Gemini من جوجل، واللي بيرجّع النص المصلّح. الصورة أو الـPDF عمرهم ما بيتبعتوا، والصفحة اللي جت منها بتفضل على جهازك.</p>
+<h2>اللي بيتبعت بالظبط</h2>
+<p>النص بس. مش الصورة، مش الـPDF، مش اسم الملف، ومش مين إنت. مفيش تسجيل دخول، فمفيش حاجة بتربط التصحيح بشخص. المتصفح الواحد بيعمل 20 تصحيح في اليوم.</p>
+<h2>لو عايز تخلّيه محلي</h2>
+<p>التصحيح بيبدأ لوحده أول ما الـOCR يطلع نص، عشان تشوف النسخة النضيفة الأول. النص الخام دايمًا محفوظ تحت «قبل»، ودوسة واحدة بترجّعه. ولو مش عايز حاجة تخرج من الجهاز خالص، استخدم الأدوات اللي مش بتصحّح نص: كل الأدوات التانية على الموقع بتشتغل جوه التاب بالكامل، وبتشتغل بدون إنترنت بعد ما الصفحة تتحمّل.</p>
+<h2>عدّ الزيارات</h2>
+<p>بنعد الزيارات بـ Cloudflare Analytics، اللي مش بتستخدم كوكيز ومش بتتبعك على المواقع التانية. ومش بنتتبع إنت بتعمل إيه جوه الأداة.</p>
+<p style="color:var(--mute);font-size:.9rem;margin-top:26px">آخر تحديث 7 ديسمبر 2026.</p>
+</div>
+<script>(function(){try{var l=localStorage.getItem("pl_lang")||"en";if(l==="ar"){document.getElementById("en").hidden=true;document.getElementById("ar").hidden=false}}catch(e){}})();</script>
+</main></body></html>
