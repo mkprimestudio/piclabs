@@ -32,10 +32,10 @@ const csvTool=(fs,btn,run)=>el=>{stage(el,`<label>Choose a CSV file<input type="
   }catch(e){out.textContent=PLE(e)}}};
 Object.assign(I,{
 "csv-validator":csvTool([],"Run",txt=>{const d=sniff(txt),r=parse(txt,d),head=r[0]||[],body=r.slice(1);const issues=[];const seen={};
- head.forEach((h,i)=>{const k=h.trim().toLowerCase();if(!k)issues.push(`Column ${i+1} has an empty header`);else if(seen[k])issues.push(`Duplicate header "${h}"`);seen[k]=1});
- body.forEach((row,i)=>{if(row.length!==head.length)issues.push(`Row ${i+2} has ${row.length} cells, header has ${head.length}`)});
- const blank=body.filter(r=>r.every(c=>!c.trim())).length;if(blank)issues.push(`${blank} completely empty row(s)`);
- return[{rows:[["Delimiter",d=="\t"?"tab":d],["Columns",head.length],["Data rows",body.length],["Issues",issues.length],...issues.slice(0,60).map((x,i)=>[`Issue ${i+1}`,x])]}]}),
+ head.forEach((h,i)=>{const k=h.trim().toLowerCase();if(!k)issues.push(PLT(`Column ${i+1} has an empty header`,`العمود ${i+1} ترويسته فاضية`));else if(seen[k])issues.push(PLT(`Duplicate header "${h}"`,`ترويسة مكررة "${h}"`));seen[k]=1});
+ body.forEach((row,i)=>{if(row.length!==head.length)issues.push(PLT(`Row ${i+2} has ${row.length} cells, header has ${head.length}`,`السطر ${i+2} فيه ${row.length} خلية والترويسة فيها ${head.length}`))});
+ const blank=body.filter(r=>r.every(c=>!c.trim())).length;if(blank)issues.push(PLT(`${blank} completely empty row(s)`,`${blank} صف فاضي بالكامل`));
+ return[{rows:[["Delimiter",d=="\t"?PLT("tab","تاب"):d],["Columns",head.length],["Data rows",body.length],["Issues",issues.length],...issues.slice(0,60).map((x,i)=>[PLT(`Issue ${i+1}`,`مشكلة ${i+1}`),x])]}]}),
 "csv-formatter":csvTool([S("d","Delimiter","auto",["auto","comma","semicolon","tab","pipe"]),S("q","Quoting","as needed",["as needed","always","never"]),S("t","Trim cells","yes",["yes","no"])],"Run",(txt,v)=>{
  const d=v.d=="auto"?sniff(txt):v.d=="comma"?",":v.d=="semicolon"?";":v.d=="tab"?"\t":"|";let r=parse(txt,d);if(v.t=="yes")r=r.map(row=>row.map(c=>c.trim()));
  const out=v.q=="always"?r.map(row=>row.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(d)).join("\r\n"):v.q=="never"?r.map(row=>row.map(c=>String(c).replace(/["\n]/g,"")).join(d)).join("\r\n"):toCSV(r,d);

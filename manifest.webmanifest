@@ -1,7 +1,7 @@
 {
   "name": "piclabs tools",
   "short_name": "piclabs",
-  "description": "Free browser tools for PDFs, images, data and code. Nothing is uploaded.",
+  "description": "Free browser tools for PDFs, images, data and code. Files are processed on your device.",
   "id": "./",
   "start_url": "./",
   "scope": "./",

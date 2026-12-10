@@ -1,5 +1,31 @@
 # Licences
 
+## Piclabs Draw (the whiteboard)
+
+The board at /tools/draw/ is a single prebuilt bundle in `vendor/pldraw/`. It is built
+from these packages, all of which allow commercial use and modification:
+
+| Component | Version | Licence | Source |
+| --- | --- | --- | --- |
+| @excalidraw/excalidraw (editor, MIT licensed open-source code) | 0.18.1 | MIT | https://github.com/excalidraw/excalidraw |
+| roughjs (its sketch renderer) | 4.6.6 | MIT | https://github.com/rough-stuff/rough |
+| react / react-dom | 19.2.0 | MIT | https://github.com/facebook/react |
+| mermaid + @mermaid-js/parser, cytoscape (loaded only if the Mermaid import is used) | as bundled | MIT | https://github.com/mermaid-js/mermaid |
+| katex (loaded only if a formula is inserted) | as bundled | MIT | https://github.com/KaTeX/KaTeX |
+| dompurify | as bundled | MPL-2.0 OR Apache-2.0 (used under Apache-2.0) | https://github.com/cure53/DOMPurify |
+
+The rest of the bundle's dependency tree is MIT, ISC, Apache-2.0, BSD-3-Clause, 0BSD or
+CC0-1.0. No GPL, AGPL or paid component is included. The Excalidraw name and logo are not
+used in the interface; the product is presented as Piclabs Draw.
+
+The editor bundle is fetched only on the Piclabs Draw page. Nothing else on the site loads
+it, and no other page's payload changed.
+
+The permission notices those licences require to travel with the software are
+reproduced in full, verbatim from the installed packages, in
+[THIRD-PARTY-NOTICES.txt](/THIRD-PARTY-NOTICES.txt). This page stays the readable
+summary; that file is the notices themselves.
+
 piclabs tools is a static site. Everything runs in the browser, and the libraries below are loaded from public CDNs at the moment a tool needs them, not bundled into the page.
 
 ## OCR

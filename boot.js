@@ -2,12 +2,12 @@
 (()=>{
 "use strict";
 const slug=new URLSearchParams(location.search).get("t")||((document.querySelector('meta[name="pl-tool"]')||{}).content)||"";
-const ALL=["tools-impl.js","tools-impl-2.js","tools-impl-3.js","tools-impl-4.js","tools-impl-5.js","tools-impl-6.js","tools-impl-7.js","tools-impl-8.js","tools-impl-9.js","tools-impl-10.js","tools-impl-11.js","fonts/reshaper.js","fonts/arabic.js","fonts/embed.js","tools-impl-12.js","tools-impl-13.js","tools-impl-14.js","tools-impl-15.js","tools-impl-16.js"];
+const ALL=["tools-impl.js","tools-impl-2.js","tools-impl-3.js","tools-impl-4.js","tools-impl-5.js","tools-impl-6.js","tools-impl-7.js","tools-impl-8.js","tools-impl-9.js","tools-impl-10.js","tools-impl-11.js","fonts/reshaper.js","fonts/arabic.js","fonts/embed.js","tools-impl-12.js","tools-impl-13.js","tools-impl-14.js","tools-impl-15.js","tools-impl-16.js","tools-impl-18.js","tools-impl-19.js","tools-impl-20.js","tools-impl-21.js","tools-impl-22.js","tools-impl-23.js"];
 const VER="?v="+((window.PLSET&&window.PLSET.build)||"1");
 const ld=src=>new Promise((res,rej)=>{const s=document.createElement("script");s.src=(window.PLROOT||"")+"/"+src+(src.indexOf("?")<0?VER:"");s.onload=()=>res(src);s.onerror=()=>rej(new Error("failed "+src));document.body.append(s)});
 const all=ss=>Promise.all(ss.map(s=>ld(s)));
 (async()=>{
-  await all(["tools.js","tools-impl.js","toolmap.js"]);
+  await all(["tools.js","arabic-text.js","tools-impl.js","toolmap.js"]);
   const b=(window.IMPLMAP||{})[slug];
   const deps=(window.IMPLDEPS||{})[b]||[];
   let failed=false;

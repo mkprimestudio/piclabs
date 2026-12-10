@@ -1,6 +1,6 @@
 # piclabs tools
 
-550 free tools for PDFs, images, audio, data and code, in Arabic and English. Everything runs in the browser: no account, no upload, no server doing the work.
+574 free tools for PDFs, images, audio, data and code, in Arabic and English. Everything runs in the browser: no account, no upload, no server doing the work.
 
 **Live site: https://piclabs.app**
 

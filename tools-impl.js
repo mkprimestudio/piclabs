@@ -2,13 +2,17 @@
 (()=>{
 const I=window.IMPL={},$=(s,r=document)=>r.querySelector(s),E=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const ui=(el,h)=>{el.className="stage live";el.innerHTML=h};
+/* the Arabic rules live in arabic-text.js; the fallback keeps a tool usable if it never loads */
+const ARA=window.PLAR||{hasArabic:()=>false,hasArabicLetters:()=>false,ORNAMENTS:[],kashida:s=>s,slug:s=>({ar:s,ascii:s}),collator:()=>null,fromPresentation:s=>s,toDigits:s=>s};
 const fmt=n=>Number.isFinite(n)?String(+n.toPrecision(10)):(window.PLT?PLT("n/a","غير متاح"):"n/a"),m2=n=>Number.isFinite(n)?(Math.round(n*100)/100).toLocaleString():(window.PLT?PLT("n/a","غير متاح"):"n/a");
 const mk=(box,fs)=>{box.innerHTML=fs.map(f=>`<label>${f.l}${f.o?`<select data-k="${f.k}">${f.o.map(o=>`<option${o==f.v?" selected":""}>${E(o)}</option>`).join("")}</select>`:`<input data-k="${f.k}" type="${f.t||(typeof f.v=="number"?"number":"text")}" value="${E(f.v)}" step="any">`}</label>`).join("")};
 const vals=(box,fs)=>Object.fromEntries(fs.map(f=>{const e=$(`[data-k="${f.k}"]`,box);return[f.k,typeof f.v=="number"?+e.value:e.value]}));
-/* text in, text out */
-const text=fn=>el=>{ui(el,`<div class="io"><label>Input<textarea id="i" rows="8" spellcheck="false"></textarea></label><label>Result<textarea id="o" rows="8" readonly></textarea></label></div><button id="c">Copy result</button><p class="msg" id="m"></p>`);
- const i=$("#i",el),o=$("#o",el),m=$("#m",el);
- i.oninput=async()=>{try{o.value=await fn(i.value);m.textContent=""}catch(e){o.value="";m.textContent=e.message}};
+/* text in, text out. An optional hint(input, result) puts a note under the boxes: it is where a
+   style explains, in the page language, what it cannot do for Arabic and what to use instead. */
+const text=(fn,hint)=>el=>{ui(el,`<div class="io"><label>Input<textarea id="i" rows="8" spellcheck="false"></textarea></label><label>Result<textarea id="o" rows="8" readonly></textarea></label></div><button id="c">Copy result</button><p class="msg" id="m"></p><div class="arhint" id="h" hidden></div>`);
+ const i=$("#i",el),o=$("#o",el),m=$("#m",el),h=$("#h",el);
+ const note=v=>{const t=hint?hint(i.value,v):"";h.innerHTML=t||"";h.hidden=!t};
+ i.oninput=async()=>{try{const v=await fn(i.value);o.value=v==null?"":v;m.textContent="";note(v)}catch(e){o.value="";h.hidden=true;h.innerHTML="";m.textContent=e.message}};
  $("#c",el).onclick=()=>navigator.clipboard.writeText(o.value).then(()=>m.textContent="Copied.")};
 /* fields in, rows out */
 const form=(fs,fn,again)=>el=>{ui(el,`<div class="grid" id="fl"></div>${again?'<button id="go">Generate again</button>':""}<dl id="res"></dl>`);
@@ -23,11 +27,13 @@ const T={lowercase:s=>s.toLowerCase(),uppercase:s=>s.toUpperCase(),
 "kebab-case":s=>W(s).join("-").toLowerCase(),"constant-case":s=>W(s).join("_").toUpperCase(),"dot-case":s=>W(s).join(".").toLowerCase(),"path-case":s=>W(s).join("/").toLowerCase(),
 "slug-generator":s=>s.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,""),
 "trim-whitespace":s=>s.split("\n").map(x=>x.trim()).join("\n"),"remove-extra-spaces":s=>s.replace(/[ \t]+/g," ").trim(),"remove-empty-lines":s=>s.split("\n").filter(x=>x.trim()).join("\n"),
-"remove-duplicate-lines":s=>[...new Set(s.split("\n"))].join("\n"),"sort-lines":s=>s.split("\n").sort((a,b)=>a.localeCompare(b,undefined,{numeric:true})).join("\n"),
+"remove-duplicate-lines":s=>[...new Set(s.split("\n"))].join("\n"),"sort-lines":s=>{const c=ARA.hasArabic(s)?ARA.collator():null;return s.split("\n").sort((a,b)=>c?c.compare(a,b):a.localeCompare(b,undefined,{numeric:true})).join("\n")},
 "reverse-lines":s=>s.split("\n").reverse().join("\n"),"shuffle-lines":s=>{const a=s.split("\n");for(let i=a.length-1;i>0;i--){const j=crypto.getRandomValues(new Uint32Array(1))[0]%(i+1);[a[i],a[j]]=[a[j],a[i]]}return a.join("\n")},
 "line-numbers":s=>s.split("\n").map((x,i)=>`${i+1}. ${x}`).join("\n"),"strip-html-tags":s=>s.replace(/<[^>]*>/g,""),"smart-quotes":s=>s.replace(/[\u2018\u2019]/g,"'").replace(/[\u201C\u201D]/g,'"'),
 "extract-emails":s=>(s.match(/[\w.+-]+@[\w-]+(\.[\w-]+)+/g)||[]).join("\n"),"extract-urls":s=>(s.match(/https?:\/\/[^\s<>"']+/g)||[]).join("\n"),
-"extract-numbers":s=>(s.match(/-?\d+(\.\d+)?/g)||[]).join("\n"),"extract-hashtags":s=>(s.match(/#\w+/g)||[]).join("\n"),"extract-mentions":s=>(s.match(/@\w+/g)||[]).join("\n"),
+"extract-numbers":s=>(s.match(/-?[0-9\u0660-\u0669\u06F0-\u06F9]+(\.[0-9\u0660-\u0669\u06F0-\u06F9]+)?/g)||[]).join("\n"),
+/* \w is Latin-only, so Arabic hashtags and mentions never matched before */
+"extract-hashtags":s=>(s.match(/#[\p{L}\p{N}_]+/gu)||[]).join("\n"),"extract-mentions":s=>(s.match(/@[\p{L}\p{N}_]+/gu)||[]).join("\n"),
 "url-encoder":encodeURIComponent,"url-decoder":s=>decodeURIComponent(s),"base64":s=>btoa(unescape(encodeURIComponent(s))),"base64-decode":s=>decodeURIComponent(escape(atob(s.trim()))),
 "html-entities":s=>E(s).replace(/'/g,"&#39;"),"html-decode":s=>{const t=document.createElement("textarea");t.innerHTML=s;return t.value},
 "hex-encoder":s=>[...new TextEncoder().encode(s)].map(b=>b.toString(16).padStart(2,"0")).join(" "),"hex-decoder":s=>new TextDecoder().decode(new Uint8Array((s.match(/[0-9a-f]{2}/gi)||[]).map(h=>parseInt(h,16)))),
@@ -41,11 +47,35 @@ const T={lowercase:s=>s.toLowerCase(),uppercase:s=>s.toUpperCase(),
 "hash-generator":async s=>{const b=new TextEncoder().encode(s),h=async a=>[...new Uint8Array(await crypto.subtle.digest(a,b))].map(x=>x.toString(16).padStart(2,"0")).join("");
  return["SHA-1","SHA-256","SHA-384","SHA-512"].map(async a=>`${a}: ${await h(a)}`).reduce(async(p,c)=>(await p)+(await c)+"\n","")}};
 for(const k in T)I[k]=text(T[k]);
+/* Arabic has no upper and lower case, so these tools say so instead of quietly returning the
+   same text. Latin input keeps the exact behaviour it had. */
+const arLinks=()=>`<span class="arhint-links">`+
+ `<a href="/tool?t=arabic-ornament">${PLT("Arabic ornament","الزخرفة العربية")}</a>`+
+ `<a href="/tool?t=arabic-kashida">${PLT("Kashida stretch","تطويل الكشيدة")}</a>`+
+ `<a href="/tool?t=arabic-tashkeel">${PLT("Tashkeel","التشكيل")}</a>`+
+ `<a href="/tool?t=arabic-text-frame">${PLT("Frame","إطار النص")}</a></span>`;
+const caseNote=v=>ARA.hasArabicLetters(v)?PLT("Arabic letters have no upper and lower case, so only the Latin letters change here. To change how Arabic looks, use:","الحروف العربية ملهاش كبير وصغير، فالأداة دي بتغيّر الحروف اللاتينية بس. لو عايز تغيّر شكل العربي استخدم:")+" "+arLinks():"";
+/* a style that only exists for Latin: say which one, in the page language, and point at the
+   Arabic styles that really work instead of handing the Arabic back unchanged */
+const arNote=(en,ar)=>v=>ARA.hasArabicLetters(v)?PLT(`Arabic letters have no ${en} form in Unicode, so this style only changes the Latin letters. For Arabic, use:`,`الحروف العربية ملهاش شكل «${ar}» في يونيكود، فالشكل ده بيغيّر الحروف اللاتينية بس. للعربي استخدم:`)+ " "+arLinks():"";
+["lowercase","uppercase","title-case","sentence-case","camel-case","pascal-case","snake-case","kebab-case","constant-case","dot-case","path-case"].forEach(k=>I[k]=text(T[k],caseNote));
+/* a slug from Arabic text keeps the Arabic letters, which browsers encode for the address bar,
+   and prints the Latin transliteration on the next line for anyone who needs plain ascii */
+I["slug-generator"]=text(s=>{
+ if(!ARA.hasArabicLetters(s))return T["slug-generator"](s);
+ const r=ARA.slug(s);return r.ar+"\n"+r.ascii;
+},v=>ARA.hasArabicLetters(v)?PLT("The first line keeps your Arabic letters, which the browser encodes for the address bar. The second line is the same slug in Latin letters, for older systems.","السطر الأول رابط بحروفك العربية، والمتصفح بيحوّله تلقائيًا في شريط العنوان. السطر التاني نفس الرابط بحروف لاتينية للمواقع القديمة."):"");
 /* ---- counters ---- */
 const isAr=()=>{try{return document.documentElement.lang==="ar"}catch(e){return false}};
 /* 1 -> one, 2 -> two, 3-10 -> few, 11-99 -> accusative singular, 100+ -> plain singular */
 const AP=(n,one,two,few,many,single,suf)=>{n=+n;const t=n===1?one:n===2?two:(n>=3&&n<=10)?n+" "+few:(n>=11&&n<=99)?n+" "+many:n+" "+single;return suf?t+" "+suf:t};
-const counts=s=>{const w=(s.match(/\S+/g)||[]).length;return{words:w,chars:s.length,nospace:s.replace(/\s/g,"").length,lines:s?s.split("\n").length:0,sentences:(s.match(/[^.!?]+[.!?]+/g)||[]).length,paragraphs:s.split(/\n\s*\n/).filter(x=>x.trim()).length,minutes:w?Math.max(1,Math.ceil(w/230)):0}};
+const counts=s=>{
+ const w=(s.match(/\S+/g)||[]).length,ar=ARA.hasArabic(s);
+ /* Arabic ends a sentence with ؟ or ۔ as well as . ! ? */
+ const sentences=(s.match(ar?/[^.!?\u061F\u06D4\u2026]+[.!?\u061F\u06D4\u2026]+/g:/[^.!?]+[.!?]+/g)||[]).length;
+ /* Arabic is read a little slower: 180 words a minute against 230 */
+ const wpm=ar?180:230;
+ return{words:w,chars:s.length,nospace:s.replace(/\s/g,"").length,lines:s?s.split("\n").length:0,sentences,paragraphs:s.split(/\n\s*\n/).filter(x=>x.trim()).length,minutes:w?Math.max(1,Math.ceil(w/wpm)):0}};
 const stats=s=>{const n=counts(s);return[["Words",n.words],["Characters",n.chars],["Characters without spaces",n.nospace],["Lines",n.lines],["Sentences",n.sentences],["Paragraphs",n.paragraphs],["Reading time",n.minutes+" min"]]};
 const statsAr=s=>{const n=counts(s);return[
  ["الكلمات",AP(n.words,"كلمة واحدة","كلمتان","كلمات","كلمة","كلمة")],
@@ -118,7 +148,7 @@ Object.assign(I,{"png-to-jpg":img([Q],to("image/jpeg")),"webp-to-jpg":img([Q],to
 I["image-flip"]=img([{k:"f",l:"Flip",v:"horizontal",o:["horizontal","vertical"]}],(bm,v)=>{const c=cv(bm.width,bm.height),x=c.getContext("2d");x.scale(v.f=="horizontal"?-1:1,v.f=="vertical"?-1:1);x.drawImage(bm,v.f=="horizontal"?-bm.width:0,v.f=="vertical"?-bm.height:0);return{c,mime:"image/png",ext:"png"}});
 const px=f=>img([],(bm)=>{const[c,x]=draw(bm,bm.width,bm.height,"image/png"),d=x.getImageData(0,0,c.width,c.height),a=d.data;for(let i=0;i<a.length;i+=4){const[r,g,b]=f(a[i],a[i+1],a[i+2]);a[i]=r;a[i+1]=g;a[i+2]=b}x.putImageData(d,0,0);return{c,mime:"image/png",ext:"png"}});
 Object.assign(I,{"grayscale-image":px((r,g,b)=>{const y=.299*r+.587*g+.114*b;return[y,y,y]}),"invert-image":px((r,g,b)=>[255-r,255-g,255-b]),"sepia-filter":px((r,g,b)=>[Math.min(255,.393*r+.769*g+.189*b),Math.min(255,.349*r+.686*g+.168*b),Math.min(255,.272*r+.534*g+.131*b)])});
-window.H={text,form,E,fmt,m2,N,mk,vals,ui,img,cv,draw};
+window.H={text,form,E,fmt,m2,N,mk,vals,ui,img,cv,draw,arLinks,arNote,caseNote,ARA};
 /* one place for user-facing status text: the page language decides, not the call site */
 const _AR=()=>{try{return document.documentElement.lang==="ar"}catch(e){return false}};
 window.PLT=(en,ar)=>_AR()?ar:en;

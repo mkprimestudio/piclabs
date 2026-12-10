@@ -37,14 +37,18 @@ Object.assign(I,{
  for(let n=2;n<=5;n++)for(let i=0;i+n<=w.length;i++){const p=w.slice(i,i+n).join(" ");found.set(p,(found.get(p)||0)+1)}
  const rep=[...found.entries()].filter(([p,c])=>c>1&&p.split(" ").length>=2).sort((a,b)=>b[1]-a[1]||b[0].length-a[0].length).slice(0,30);
  return rep.length?rep.map(([p,c])=>`${c}×  ${p}`).join("\n"):"No phrase repeats more than once."}),
-"extract-phone-numbers":text(s=>{const m=s.match(/(?:\+?\d{1,3}[\s.-]?)?(?:\(?\d{2,4}\)?[\s.-]?){2,4}\d{2,4}/g)||[];
- const clean=[...new Set(m.map(x=>x.trim()).filter(x=>x.replace(/\D/g,"").length>=7))];return clean.length?clean.join("\n"):"No phone numbers found."}),
+"extract-phone-numbers":text(s=>{const src=window.PLAR?window.PLAR.toDigits(s,"latin"):s;const m=src.match(/(?:\+?\d{1,3}[\s.-]?)?(?:\(?\d{2,4}\)?[\s.-]?){2,4}\d{2,4}/g)||[];
+ const clean=[...new Set(m.map(x=>x.trim()).filter(x=>x.replace(/\D/g,"").length>=7))];return clean.length?clean.join("\n"):"No phone numbers found."},
+ v=>/[\u0660-\u0669\u06F0-\u06F9]/.test(v)?PLT("Those numbers were written with Arabic-Indic digits, so they are listed here in 0-9.","الأرقام دي كانت مكتوبة بأرقام هندية، فاتعرضت هنا بالأرقام اللاتينية 0-9."):""),
 "fancy-to-plain-text":text(s=>{let o="";for(const ch of s){const c=ch.codePointAt(0);let out=ch;
   const map=(base,start,count,to)=>{if(c>=base&&c<base+count)out=String.fromCharCode(to+c-base)};
   map(0x1D400,0,26,65);map(0x1D41A,0,26,97);map(0x1D5A0,0,26,65);map(0x1D5BA,0,26,97);map(0x1D670,0,26,65);map(0x1D68A,0,26,97);
   map(0x1D7CE,0,10,48);map(0x1D7D8,0,10,48);map(0x24B6,0,26,65);map(0x24D0,0,26,97);map(0x1D4D0,0,26,65);map(0x1D4EA,0,26,97);
   if(ch==="\u0336")out="";o+=out}
- return o}),
+ /* the Arabic styles this site adds use Unicode presentation forms and tatweel, so the plain
+    text path strips those too and the result is ordinary Arabic letters again */
+ const plain=window.PLAR?window.PLAR.fromPresentation(o):o;
+ return plain.replace(/\u0640/g,"")}),
 "find-replace":el=>{stage(el,`<label style="display:block">Text<textarea id="t0" rows="6" spellcheck="false"></textarea></label><div class="grid"><label>Find<input id="find" placeholder="text or pattern"></label><label>Replace with<input id="rep"></label><label>Mode<select id="mode"><option>Plain text</option><option>Regex</option><option>Case insensitive</option></select></label></div><button id="go">Replace</button><pre id="o" style="white-space:pre-wrap;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px;font:12.5px ui-monospace,monospace;min-height:40px"></pre><dl id="res"></dl>`);
  $("#go",el).onclick=()=>{try{const t=$("#t0",el).value,f=$("#find",el).value,r=$("#rep",el).value,m=$("#mode",el).value;if(!f)throw Error("Type something to find.");
   const re=m=="Regex"?new RegExp(f,"g"):m=="Case insensitive"?new RegExp(f.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"),"gi"):new RegExp(f.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"),"g");

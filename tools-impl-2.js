@@ -1,6 +1,6 @@
 /* piclabs tools - batch 2: more text, dev, design, finance and math tools */
 (()=>{
-const{text,form,E,fmt:f,m2:m,N}=window.H,I=window.IMPL,S=(k,l,v,o)=>({k,l,v,o}),D=s=>new Date(s),R=Object.assign;
+const{text,form,E,fmt:f,m2:m,N,arNote,arLinks,caseNote,ARA}=window.H,I=window.IMPL,S=(k,l,v,o)=>({k,l,v,o}),D=s=>new Date(s),R=Object.assign;
 /* colour fields: validate before the maths, so a typo never reaches the user as rgb(NaN, …) */
 const L=(en,ar)=>PLT(en,ar);
 const BADC=()=>L("That is not a valid colour. Use #RRGGBB.","اللون لازم يكون بصيغة #RRGGBB.");
@@ -25,11 +25,23 @@ const words="able acid aged also area army away baby back ball band bank base ba
 const rnd=n=>crypto.getRandomValues(new Uint32Array(1))[0]%n,bytes=n=>crypto.getRandomValues(new Uint8Array(Math.min(n,256)));
 const dt=s=>Math.round(s/864e5);
 R(I,{
-/* text styles */
-"bold-text-generator":text(cp(0x1D400,0x1D41A)),"italic-text-generator":text(cp(0x1D63C,0x1D656)),"cursive-text-generator":text(cp(0x1D4D0,0x1D4EA)),"bubble-text":text(cp(0x24B6,0x24D0)),
-"small-caps-text":text(mp("abcdefghijklmnopqrstuvwxyz","ᴀʙᴄᴅᴇꜰɢʜɪᴊᴋʟᴍɴᴏᴘǫʀsᴛᴜᴠᴡxʏᴢ")),"upside-down-text":text(s=>[...mp("abcdefghijklmnopqrstuvwxyz","ɐqɔpǝɟƃɥᴉɾʞlɯuodbɹsʇnʌʍxʎz")(s)].reverse().join("")),
-"strikethrough-text":text(s=>[...s].map(c=>c+"\u0336").join("")),"fancy-text-generator":text(s=>[["Bold",cp(0x1D400,0x1D41A)],["Italic",cp(0x1D63C,0x1D656)],["Script",cp(0x1D4D0,0x1D4EA)],["Bubble",cp(0x24B6,0x24D0)]].map(([n,g])=>g(s)).join("\n")),
-"case-converter":text(s=>["UPPER: "+s.toUpperCase(),"lower: "+s.toLowerCase(),"Title: "+s.toLowerCase().replace(/\b[a-z]/g,c=>c.toUpperCase()),"snake_case: "+s.trim().split(/\s+/).join("_").toLowerCase(),"kebab-case: "+s.trim().split(/\s+/).join("-").toLowerCase()].join("\n")),
+/* text styles. Unicode has no Arabic bold, italic, script, circled, small-caps or upside-down
+   letters, so each of those carries a note for Arabic input that says so in the page language
+   and links the Arabic styles that do work. Latin output is exactly what it was before. */
+"bold-text-generator":text(cp(0x1D400,0x1D41A),arNote("bold","عريض")),"italic-text-generator":text(cp(0x1D63C,0x1D656),arNote("italic","مائل")),"cursive-text-generator":text(cp(0x1D4D0,0x1D4EA),arNote("script","كورسيف")),"bubble-text":text(cp(0x24B6,0x24D0),arNote("circled","دواير")),
+"small-caps-text":text(mp("abcdefghijklmnopqrstuvwxyz","ᴀʙᴄᴅᴇꜰɢʜɪᴊᴋʟᴍɴᴏᴘǫʀsᴛᴜᴠᴡxʏᴢ"),arNote("small-caps","حروف صغيرة")),"upside-down-text":text(s=>[...mp("abcdefghijklmnopqrstuvwxyz","ɐqɔpǝɟƃɥᴉɾʞlɯuodbɹsʇnʌʍxʎz")(s)].reverse().join(""),v=>ARA.hasArabicLetters(v)?PLT("Unicode has no upside-down Arabic letters, so the Arabic here is only reversed, not flipped. For a deliberate reversal use Arabic Mirror Text.","يونيكود مفيهوش حروف عربية مقلوبة، فاللي حصل هنا إن ترتيب الحروف اتعكس بس، مش قلب. لو عايز تعكس العربي بشكل مقصود استخدم «نص عربي معكوس».")+" "+arLinks():""),
+/* a combining strike crosses an Arabic letter the same way it crosses a Latin one, so this
+   style needs no note: it really does change Arabic text */
+"strikethrough-text":text(s=>[...s].map(c=>c+"\u0336").join("")),
+/* for Arabic the generator shows the styles that work on Arabic instead of four Latin alphabets */
+"fancy-text-generator":text(s=>{
+ if(!ARA.hasArabicLetters(s))return [["Bold",cp(0x1D400,0x1D41A)],["Italic",cp(0x1D63C,0x1D656)],["Script",cp(0x1D4D0,0x1D4EA)],["Bubble",cp(0x24B6,0x24D0)]].map(([n,g])=>g(s)).join("\n");
+ const lines=s.split("\n").map(l=>l.trim()).filter(Boolean),out=[];
+ for(const o of ARA.ORNAMENTS)out.push(lines.map(l=>o.wrap(l)).join("\n"));
+ out.push(ARA.kashida(s,2));
+ return out.join("\n");
+},v=>ARA.hasArabicLetters(v)?PLT("Those lines are the styles that work on Arabic: ornaments and a kashida stretch. Tashkeel, Arabic-Indic digits, frames and mirroring have their own tools.","الأسطر دي هي الأشكال اللي بتشتغل مع العربي: زخارف وتطويل بالكشيدة. التشكيل والأرقام الهندية والإطارات والعكس ليهم أدوات لوحدهم.")+" "+arLinks():""),
+"case-converter":text(s=>["UPPER: "+s.toUpperCase(),"lower: "+s.toLowerCase(),"Title: "+s.toLowerCase().replace(/\b[a-z]/g,c=>c.toUpperCase()),"snake_case: "+s.trim().split(/\s+/).join("_").toLowerCase(),"kebab-case: "+s.trim().split(/\s+/).join("-").toLowerCase()].join("\n"),caseNote),
 "morse-code":text(s=>/^[.\-\/ ]+$/.test(s.trim())&&s.trim()?s.trim().split(/ +/).map(c=>c=="/"?" ":Object.keys(MZ).find(k=>MZ[k]==c)||"?").join(""):[...s.toUpperCase()].map(c=>c==" "?"/":MZ[c]||"").filter(Boolean).join(" ")),
 "ascii-converter":text(s=>[...new TextEncoder().encode(s)].join(" ")),"octal-converter":text(s=>[...new TextEncoder().encode(s)].map(b=>b.toString(8)).join(" ")),
 "code-point-converter":text(s=>[...s].map(c=>"U+"+c.codePointAt(0).toString(16).toUpperCase().padStart(4,"0")).join(" ")),"unicode-converter":text(s=>[...s].map(c=>c.charCodeAt(0)>127?"\\u"+c.charCodeAt(0).toString(16).padStart(4,"0"):c).join("")),

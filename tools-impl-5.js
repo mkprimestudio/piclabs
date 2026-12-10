@@ -1,7 +1,7 @@
 /* piclabs tools - batch 5: PDF tools (pdf-lib + pdf.js from CDN) */
 (()=>{
 const{E,mk,vals,ui,N}=window.H,I=window.IMPL,$=(s,r=document)=>r.querySelector(s),S=(k,l,v,o)=>({k,l,v,o});
-const _MSGAR={"Type a password first.":"اكتب كلمة المرور الأول.","No embedded images found in this file.":"مفيش صور مدمجة في الملف ده."};
+const _MSGAR={"Type a password first.":"اكتب كلمة المرور الأول.","No embedded images found in this file.":"مفيش صور مدمجة في الملف ده.","Pick a file or paste some text.":"الصق نصًا أو اختار ملف.","Pick an HTML file or paste some HTML.":"الصق HTML أو اختار ملف.","Pick a Markdown file or paste some text.":"الصق Markdown أو اختار ملف."};
 const _ar=(en,ar)=>{try{return document.documentElement.lang==="ar"?ar:en}catch(e){return en}};
 const _msg=s=>_ar(s,_MSGAR[s]||s);
 if(!window.Buffer){class Buf extends Uint8Array{copy(t,o=0){t.set(this.subarray(0,Math.min(this.length,t.length)),o);return t}slice(a,b){return new Buf(this.subarray(a,b))}toString(e){return e=="hex"?[...this].map(b=>b.toString(16).padStart(2,"0")).join(""):new TextDecoder().decode(this)}}
@@ -64,7 +64,7 @@ const rows=(res,list)=>res.innerHTML=list.map(([k,v])=>`<dt>${E(k)}</dt><dd>${E(
 /* generic single/multi file tool: pick files, fill fields, press Run */
 const tool=o=>el=>{stage(el,`<label>${o.multi?"Choose files":"Choose a file"}<input type="file" id="f" accept="${o.accept||".pdf,application/pdf"}" ${o.multi?"multiple":""}></label><div class="grid" id="fl"></div>${o.html||""}${o.note?`<p class="msg" style="color:var(--mute)">${o.note}</p>`:""}<button id="go">${o.btn||"Run"}</button><div class="outs" id="out"></div><dl id="res"></dl>`);
  const box=$("#fl",el),out=$("#out",el),res=$("#res",el);mk(box,o.fs||[]);
- $("#go",el).onclick=async()=>{res.innerHTML="";out.innerHTML="";const fl=[...$("#f",el).files];if(!fl.length)return out.textContent=_ar("Pick a file first.","اختار ملف الأول.");out.textContent=_ar("Working…","بشتغل…");
+ $("#go",el).onclick=async()=>{res.innerHTML="";out.innerHTML="";const fl=[...$("#f",el).files];if(!fl.length&&!$("#ta",el))return out.textContent=_ar("Pick a file first.","اختار ملف الأول.");out.textContent=_ar("Working…","بشتغل…");
   try{const r=await o.run(fl,vals(box,o.fs||[]),el);out.innerHTML="";for(const x of r){if(x.bytes)link(out,x);if(x.rows)rows(res,x.rows);else if(x.text!==undefined)rows(res,[["Result",x.text]])}}catch(e){out.textContent=PLE(e);console.warn("PICLABS "+(e.stack||e))}};
 };
 const P=(fs,fn,x={})=>tool({fs,...x,run:async(fl,v,el)=>fn(await L(),fl,v,el)});

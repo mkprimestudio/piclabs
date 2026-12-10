@@ -201,7 +201,7 @@ const aiFix=async(text,onPart)=>{
 const aiWire=({area,ai,note,toggle,privacy})=>{
  const ar=()=>{try{return document.documentElement.lang==="ar"}catch(e){return false}};
  const T=(a,b)=>ar()?a:b;
- let before=null,fixed=null,dirty=false,auto=null;
+ let before=null,fixed=null;
  const setView=v=>{area.value=v;const rtl=/[\u0600-\u06FF]/.test(v);area.dir=rtl?"rtl":"auto";
   if(rtl)area.style.font="16px/1.9 var(--font-ar, 'Segoe UI', Tahoma, 'Noto Naskh Arabic', sans-serif)";
   else area.style.font="14px/1.6 ui-monospace,monospace"};
@@ -211,7 +211,7 @@ const aiWire=({area,ai,note,toggle,privacy})=>{
    [...toggle.children].forEach(c=>c.setAttribute("aria-pressed",String(c===b)))});return b};
  if(privacy)privacy.textContent=T("الصور تفضل على جهازك، النص بس بيتبعت للتصحيح.","Images stay on your device; only the text is sent for correction.");
  ai.hidden=!area.value.trim();
- area.addEventListener("input",()=>{dirty=true;sync()});
+ area.addEventListener("input",sync);
  const runFix=async()=>{
   if(ai.disabled)return;
   const cur=area.value;
@@ -229,13 +229,7 @@ const aiWire=({area,ai,note,toggle,privacy})=>{
  };
  ai.addEventListener("click",runFix);
  sync();
- /* runs on its own as soon as OCR has text: the corrected version is what he
-    should see first, with the raw reading kept under "Before". Skipped when
-    there is no text, when the day's allowance is used up, or when he has
-    already started editing the text by hand. */
- if(area.value.trim()&&window.PLAICLEAN.remaining()>0){
-  auto=setTimeout(()=>{auto=null;if(!dirty)runFix()},700);
- }
+ /* Sending OCR text is always user-initiated via the button above. */
  return{sync};
 };
 window.PLAICLEAN={available:()=>!!AI_CLEAN_URL,used:aiUsed,limit:AI_DAILY,remaining:()=>Math.max(0,AI_DAILY-aiUsed()),fix:aiFix,wire:aiWire};

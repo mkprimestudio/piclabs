@@ -377,3 +377,21 @@ body.pl-pro .pl-pick-note b{color:#5fbf9a}
 #stage .pl-if-mini .pl-if-meta b{max-width:100%}
 #stage .pl-pick{flex-wrap:wrap;min-width:0}
 #stage .pl-pick-file{min-width:0;max-width:100%}
+
+/* ---- Arabic text tools: shared layout, the style list, and the note a tool shows when a
+   Latin-only style meets Arabic text ---- */
+.arwrap{display:grid;gap:14px}
+.artext{font-family:inherit;font-size:1.05rem;line-height:2;min-height:96px}
+.aropts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.aropts label{display:grid;gap:6px;font-size:.95rem}
+.aropts label.archk{display:flex;gap:8px;align-items:center}
+.arbtns{display:flex;gap:10px;flex-wrap:wrap}
+.arlist{display:grid;gap:8px}
+.arline{display:flex;gap:12px;align-items:center;justify-content:space-between;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--bg)}
+.arline-t{font-size:1.12rem;line-height:1.9;word-break:break-word;white-space:pre-wrap}
+.arline-c{flex:none;font-size:.85rem}
+.live .msg.warn{color:var(--spot)}
+.arhint{margin:0;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--mute);font-size:.95rem;line-height:1.75}
+.arhint-links{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.arhint-links a{color:var(--brand);font-weight:600;text-decoration:underline}
+@media(max-width:600px){.arline{flex-direction:column;align-items:flex-start;gap:6px}}

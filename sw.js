@@ -4,13 +4,13 @@
    and third-party libraries are cached the first time they are used, so a tool keeps working
    offline after one online visit. */
 "use strict";
-var V = "2026-12-07k47";
+var V = "2026-12-10k103";
 var CACHE = "pl-static-" + V;
 var BASE = self.registration.scope.replace(self.location.origin, "").replace(/\/$/, "");
 var SHELL = [
   "/", "/category", "/tool", "/privacy", "/404",
   "/style.css?v=" + V, "/app.js?v=" + V, "/boot.js?v=" + V, "/settings.js?v=" + V,
-  "/tools.js?v=" + V, "/tools-impl.js?v=" + V, "/toolmap.js?v=" + V, "/imgflow.js?v=" + V, "/pick.js?v=" + V, "/proskin.js?v=" + V, "/textstudio.js?v=" + V,
+  "/arabic-text.js?v=" + V, "/tools.js?v=" + V, "/tools-impl-20.js?v=" + V, "/tools-impl-21.js?v=" + V, "/tools-impl.js?v=" + V, "/toolmap.js?v=" + V, "/imgflow.js?v=" + V, "/draw.js?v=" + V, "/draw.css?v=" + V, "/pick.js?v=" + V, "/proskin.js?v=" + V, "/textstudio.js?v=" + V,
   "/fonts/reshaper.js?v=" + V, "/fonts/arabic.js?v=" + V, "/fonts/embed.js?v=" + V,
   "/manifest.webmanifest",
   "/icons/icon-192.png", "/icons/icon-512.png", "/icons/icon-maskable-512.png",

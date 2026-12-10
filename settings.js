@@ -12,7 +12,7 @@ const pathLang=/^\/ar(\/|$)/.test(location.pathname)?"ar":null;
 const seoPage=!!(document.body&&document.body.dataset&&document.body.dataset.seo==="1");
 const state={theme:read(KEY_T,"system"),lang:pathLang||(seoPage?"en":read(KEY_L,"en"))};
 const AR={
- "All tools":"كل الأدوات","Home":"الرئيسية","Open":"افتح","Most used":"الأكثر استخدامًا",
+ "Conversion":"تحويل الوحدات","All tools":"كل الأدوات","Home":"الرئيسية","Open":"افتح","Most used":"الأكثر استخدامًا",
  "The tools people reach for every day. Hand-picked, we don't track usage.":"الأدوات التي يعود إليها الناس كل يوم. مختارة يدويًا، ولا نتتبع الاستخدام.",
  "Browse tools":"تصفح الأدوات","More in this category":"المزيد في هذا القسم",
  "Every file tool, right in your browser.":"كل أدوات الملفات، داخل متصفحك.",
@@ -165,7 +165,7 @@ function applyDom(){
  document.querySelectorAll("[aria-label]").forEach(el=>{const v=el.getAttribute("aria-label");const t=AR[v]||TOOLAR[v];if(t)el.setAttribute("aria-label",t)});
  document.querySelectorAll("[title]").forEach(el=>{const v=el.getAttribute("title");const t=AR[v]||TOOLAR[v];if(t)el.setAttribute("title",t)});
 }
-const BUILD="2026-12-07k47";
+const BUILD="2026-12-10k103";
 const markBuild=()=>{
  const f=document.querySelector("footer .wrap");if(!f||f.querySelector(".pl-build"))return;
  const s=document.createElement("span");s.className="pl-build";s.textContent="build "+BUILD;
