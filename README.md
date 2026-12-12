@@ -8,6 +8,16 @@
 
 A static site with no build step and no framework. Each tool is a small module that runs on the page it is opened from, and the third-party libraries a tool needs (pdf.js, pdf-lib, JSZip, ONNX Runtime and others) are loaded from public CDNs only when that tool is used. `LICENSES.md` lists them with their licences.
 
+## piclabs.app
+
+[piclabs.app](https://piclabs.app) is the live site, and it serves this repository's build: the same tools, from Cloudflare Pages at the domain root.
+
+- **Arabic and English.** Every tool works in Arabic, and the Arabic pages are a full right-to-left interface rather than a translated overlay.
+- **Installable.** It is a PWA, so Chrome, Edge, Safari and Android can add it to the home screen or the desktop.
+- **Offline after the first visit**, because a service worker precaches the shell and each tool's code the first time it is used.
+
+A second copy of the same build runs on GitHub Pages at https://mkprimestudio.github.io/piclabs/, which is why the path shim described below exists.
+
 ## The four claims, and the one exception
 
 1. **No sign-up.** There are no accounts and nothing to log in to.
