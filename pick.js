@@ -16,7 +16,12 @@ const kb=n=>n<1024?n+" B":n<1024*1024?Math.round(n/1024)+" KB":(n/1048576).toFix
 const WORDS={"image/*":"JPG · PNG · WebP · GIF · AVIF","image/jpeg":"JPG","image/png":"PNG","image/svg+xml":"SVG",
  "application/pdf":"PDF","application/zip":"ZIP","application/json":"JSON","text/csv":"CSV","text/plain":"TXT",
  ".pdf":"PDF",".zip":"ZIP",".csv":"CSV",".tsv":"TSV",".txt":"TXT",".json":"JSON",".md":"MD",".markdown":"MD",
- ".svg":"SVG",".ttf":"TTF",".otf":"OTF",".woff":"WOFF",".woff2":"WOFF2",".enc":"ENC",".gif":"GIF"};
+ ".svg":"SVG",".ttf":"TTF",".otf":"OTF",".woff":"WOFF",".woff2":"WOFF2",".enc":"ENC",".gif":"GIF",
+ ".docx":"DOCX",".doc":"DOC",".pptx":"PPTX",".ppt":"PPT",".xlsx":"XLSX",".xls":"XLS",".rtf":"RTF",
+ "application/vnd.openxmlformats-officedocument.wordprocessingml.document":"DOCX",
+ "application/vnd.openxmlformats-officedocument.presentationml.presentation":"PPTX",
+ "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet":"XLSX",
+ "application/msword":"DOC","application/vnd.ms-powerpoint":"PPT","application/vnd.ms-excel":"XLS"};
 const formats=inp=>{
  const a=(inp.getAttribute("accept")||"").trim();
  if(!a)return"";
@@ -139,6 +144,7 @@ const enhance=()=>{
  refreshCaps();
  s.querySelectorAll('input[type="file"]').forEach(inp=>{
   if(inp.dataset.plp)return;
+  if(inp.dataset.noPick)return;
   const lab=inp.closest("label");
   /* the add-text editors already have a designed picker of their own */
   if(lab&&lab.classList.contains("ts-pick"))return;

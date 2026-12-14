@@ -395,3 +395,70 @@ body.pl-pro .pl-pick-note b{color:#5fbf9a}
 .arhint-links{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 .arhint-links a{color:var(--brand);font-weight:600;text-decoration:underline}
 @media(max-width:600px){.arline{flex-direction:column;align-items:flex-start;gap:6px}}
+
+/* --- homepage hero actions, quick searches, privacy strip (2026-12-11) --- */
+.hbtns{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:0 0 6px}
+.hbtn{display:inline-flex;align-items:center;gap:8px;font:inherit;font-weight:700;font-size:1rem;
+ padding:14px 22px;min-height:48px;border-radius:var(--r);border:2px solid var(--ink);
+ background:var(--panel);color:var(--ink);text-decoration:none;cursor:pointer;
+ box-shadow:4px 4px 0 var(--line);transition:transform .12s ease,box-shadow .12s ease}
+.hbtn:hover{transform:translate(-1px,-1px);box-shadow:6px 6px 0 var(--line)}
+.hbtn.primary{background:var(--brand);border-color:var(--brand);color:var(--brand-ink);box-shadow:4px 4px 0 var(--spot)}
+.hbtn.primary:hover{box-shadow:6px 6px 0 var(--spot)}
+.hbtns .pl-install-btn{margin:0;border-radius:var(--r);background:var(--panel);color:var(--ink);
+ border-color:var(--ink);box-shadow:4px 4px 0 var(--line)}
+.hbtns .pl-install-btn:hover{box-shadow:6px 6px 0 var(--line);transform:translate(-1px,-1px)}
+.hbtns + .pl-install-note{margin:10px 0 24px!important;font-size:.85rem;color:var(--mute);line-height:1.45}
+.qs{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0;max-width:640px}
+.qs[hidden]{display:none}
+.qchip{font:inherit;font-size:.9rem;padding:8px 14px;border-radius:999px;border:1px solid var(--line);
+ background:var(--soft);color:var(--ink);cursor:pointer;min-height:38px}
+.qchip:hover{border-color:var(--ink);background:var(--panel)}
+.pvlist{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px 24px;
+ padding:0;margin:14px 0 0;font-size:1rem}
+.pvlist li{position:relative;padding-inline-start:26px;color:var(--ink)}
+.pvlist li::before{content:"";position:absolute;inset-inline-start:0;top:.45em;width:12px;height:12px;
+ border-radius:3px;background:var(--ok)}
+@media (max-width:560px){
+ .hbtns{gap:10px}
+ .hbtn{flex:1 1 100%;justify-content:center;padding:15px 18px}
+ .qs{max-width:none}
+ .qchip{font-size:.85rem;padding:7px 12px}
+}
+
+/* unslop k185 — Arabic typography and RTL corrections. Everything here is scoped to Arabic
+   pages, so English screens keep their current type, colour and layout untouched. */
+@font-face{font-family:"Plex Arabic";src:url("/fonts/plex-ar-400.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap;unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+FB50-FDFF,U+FE70-FEFF,U+200C-200E,U+2010-2011,U+060C,U+061B,U+061F}
+/* one family drawn for Arabic, real weight, no tracking, room to breathe */
+html[lang="ar"] body{font-family:"Plex Arabic",Figtree,system-ui,sans-serif;line-height:1.7}
+html[lang="ar"] h1,html[lang="ar"] h2,html[lang="ar"] h3,html[lang="ar"] .logo{font-family:"Plex Arabic",Figtree,sans-serif;letter-spacing:0;font-weight:400;line-height:1.35}
+html[lang="ar"] p,html[lang="ar"] li,html[lang="ar"] dd,html[lang="ar"] .facts,html[lang="ar"] .hero p{line-height:1.7}
+/* tracked uppercase labels mean nothing in Arabic; the tracking only pulls the letters apart */
+html[lang="ar"] :is(.tcard .meta,.tcard .feat,.csnum,.ftag,.setrow>span,.live b,.pl-lang button){letter-spacing:0;text-transform:none}
+html[lang="ar"] .tcard .meta,html[lang="ar"] .csnum,html[lang="ar"] .ftag,html[lang="ar"] .setrow>span{font-weight:400}
+/* the drifting decorative words are Latin and read as a glitch behind Arabic text */
+html[lang="ar"] .herowords{display:none}
+/* logical properties: the same rule now works in both directions */
+.facts span:before{margin-inline-end:8px}
+nav.top{margin-inline-start:auto;margin-left:0}
+html[dir=rtl] body{text-align:start}
+/* the fact rows start with a Latin number, so the row itself must stay RTL for the dot to sit at its start */
+html[lang="ar"] .facts span{direction:rtl;display:inline-flex;align-items:center;gap:8px}
+html[lang="ar"] .facts span:before{margin-inline-end:0}
+
+/* unslop k187 — radius scale, one primary action in the hero, quieter suggestion chips,
+   and spacing pulled onto the 4px grid. Brand colour, offset shadows and the logo stay as they are. */
+:root{--r-xs:6px;--r-sm:8px;--r-md:12px;--r-lg:16px}
+.tcard .feat{border-radius:var(--r-xs);padding:3px 8px}
+.qchip{border-radius:var(--r-sm)}
+.pl-install-btn{border-radius:var(--r);border:1px solid var(--line);background:var(--panel);color:var(--ink);box-shadow:none;font-weight:600;min-height:46px;padding:12px 18px}
+.hbtns .pl-install-btn:hover{box-shadow:none;transform:none;border-color:var(--ink)}
+.nf-cats a,.ai-toggle,.pl-pick,.stage.live .pl-pick{border-radius:var(--r)}
+.pl-toast{border-radius:var(--r-md)}
+.qchip{background:transparent;border:1px solid var(--line);color:var(--mute);font-weight:500}
+.qchip:hover{color:var(--ink)}
+nav.top{gap:16px}
+.hero p{margin:16px 0 28px}
+.qs{margin:12px 0 0;gap:8px}
+.facts{gap:8px 20px;margin-top:24px}
+html[lang="ar"] .qchip,html[lang="ar"] .pl-install-btn{letter-spacing:0}

@@ -52,6 +52,14 @@ piclabs tools is a static site. Everything runs in the browser, and the librarie
 | JSZip (used under the MIT option of its dual licence) | MIT or GPL-3.0-or-later | https://github.com/Stuk/jszip |
 | gifenc | MIT | https://github.com/mattdesl/gifenc |
 
+## Media (video and audio)
+
+| Component | Licence | Source |
+| --- | --- | --- |
+| mediabunny (vendored as vendor/mediabunny/mediabunny.min.js) | MPL-2.0 | https://github.com/Vanilagy/mediabunny |
+
+mediabunny is used unmodified; its MPL-2.0 notice travels in the file header.
+
 ## Arabic text shaping
 
 | Component | Licence | Source |

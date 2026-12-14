@@ -1,45 +1,73 @@
-# piclabs tools
+# Piclabs — 601 أدوات ملفات تعمل داخل المتصفح
 
-574 free tools for PDFs, images, audio, data and code, in Arabic and English. Everything runs in the browser: no account, no upload, no server doing the work.
+**العربية** · [English below](#english)
 
-**Live site: https://piclabs.app**
+موقع أدوات مجاني: 601 أداة لملفات PDF والصور والصوت والفيديو والنصوص والبيانات والكود، كلها تعمل داخل المتصفح. الملفات تُعالَج على جهاز المستخدم ولا تُرفع إلى أي سيرفر. بدون حساب وبدون تسجيل، ويعمل دون اتصال بعد أول زيارة.
 
-## What it is
+- الموقع: https://piclabs.app
+- النسخة العربية: https://piclabs.app/ar/
+- الترخيص: AGPL-3.0 (انظر `LICENSE`)
 
-A static site with no build step and no framework. Each tool is a small module that runs on the page it is opened from, and the third-party libraries a tool needs (pdf.js, pdf-lib, JSZip, ONNX Runtime and others) are loaded from public CDNs only when that tool is used. `LICENSES.md` lists them with their licences.
+## الأدوات
 
-## piclabs.app
+601 أداة موزعة على 15 قسمًا: PDF، المستندات المكتبية، الصور، الصوت والفيديو، البيانات، التصميم، الملفات، الأمان، الخصوصية، النصوص، الأعمال، وسائل التواصل، الأدوات المساعدة، تحويل الوحدات، المطورون. كل أداة لها صفحة خاصة بالعربية والإنجليزية على `/tools/<slug>/` و`/ar/tools/<slug>/`.
 
-[piclabs.app](https://piclabs.app) is the live site, and it serves this repository's build: the same tools, from Cloudflare Pages at the domain root.
+أمثلة: دمج وضغط PDF، PDF إلى Word، ضغط الصور وتحويل صيغها، استخراج النص من الصور (OCR عربي وإنجليزي)، عدّاد الكلمات، رموز QR، تشفير الملفات بكلمة سر، إزالة البيانات الوصفية، تحويل الوحدات، مواقيت الصلاة، لوحة رسم (Piclabs Draw).
 
-- **Arabic and English.** Every tool works in Arabic, and the Arabic pages are a full right-to-left interface rather than a translated overlay.
-- **Installable.** It is a PWA, so Chrome, Edge, Safari and Android can add it to the home screen or the desktop.
-- **Offline after the first visit**, because a service worker precaches the shell and each tool's code the first time it is used.
+**الخصوصية:** الأدوات المحلية تعالج الملف داخل المتصفح. الاستثناء الوحيد اختياري: زر «صحّح بالذكاء الاصطناعي» في أدوات OCR يرسل النص المقروء فقط، وليس الصورة، إلى Google للتصحيح.
 
-A second copy of the same build runs on GitHub Pages at https://mkprimestudio.github.io/piclabs/, which is why the path shim described below exists.
+## التشغيل محليًا
 
-## The four claims, and the one exception
+الموقع ملفات ثابتة، بدون بناء وبدون تبعيات:
 
-1. **No sign-up.** There are no accounts and nothing to log in to.
-2. **Your files stay on your device.** Files are read in the browser and the output is written back to your device. Nothing is uploaded.
-3. **Works offline after the first visit.** A service worker precaches the app shell and each tool's code the first time it is used.
-4. **Installable.** It is a PWA, so Chrome, Edge, Safari and Android can install it to the home screen or desktop.
-
-The exception, stated plainly: **the OCR tools send the text they read to be corrected.** Image-to-text and the OCR features extract text on your device, then post that text, never the image and never the file, to `https://piclabs.app/api/clean` so a language model can fix recognition errors. Nothing else leaves the browser.
-
-## Running it locally
-
-The pages use root-absolute paths, so serve the repository root and open it at the root of the server:
-
-```
+```bash
+git clone <repo-url> piclabs
+cd piclabs
 python3 -m http.server 8080
-# then open http://localhost:8080/
+# ثم افتح http://localhost:8080
 ```
 
-## Deploying
+أو بأي سيرفر ثابت آخر (`npx serve`, nginx, Cloudflare Pages…). لاحظ أن بعض الأدوات تحتاج HTTPS أو localhost للوصول إلى واجهات المتصفح (الكاميرا، الحافظة، Service Worker).
 
-Any static host works. The production site is on Cloudflare Pages at the domain root. This repository also runs on GitHub Pages, where the site lives under `/piclabs/`: a small `PLROOT` shim in the HTML shells and a `BASE` prefix in the service worker keep every path correct in both places.
+بنية الملفات: `index.html` نقطة الدخول، `app.js` منطق التطبيق، `toolmap.js` خريطة الأدوات، `tools-impl-*.js` تنفيذ الأدوات على دفعات، `i18n-ar.js` نصوص العربية، `sw.js` العمل دون اتصال، ومجلدا `tools/` و`ar/tools/` لصفحات الأدوات.
 
-## Licence
+## المساهمة
 
-MIT, see `LICENSE`. Third-party components keep their own licences, listed in `LICENSES.md`.
+المشروع تحت AGPL-3.0: يمكنك استخدامه وتعديله وتوزيعه، وأي نسخة معدّلة تُقدَّم كخدمة على الشبكة يجب أن تُتاح شيفرتها المصدرية تحت نفس الترخيص.
+
+---
+
+## English
+
+A free browser toolbox: 601 tools for PDFs, images, audio and video, text, data and code. Everything runs inside the browser; files are processed on the user's device and are not uploaded. No account, no sign-up, and it works offline after the first visit.
+
+- Site: https://piclabs.app
+- Arabic: https://piclabs.app/ar/
+- License: AGPL-3.0 (see `LICENSE`)
+
+### Tools
+
+601 tools across 15 categories: PDF, Office, Images, Audio & Video, Data, Design, Files, Security, Privacy, Text, Business, Social, Utilities, Units conversion, Developer. Every tool has its own page in English and Arabic at `/tools/<slug>/` and `/ar/tools/<slug>/`.
+
+Examples: merge and compress PDFs, PDF to Word, image compression and format conversion, image OCR (Arabic and English), word counter, QR codes, file encryption with a password, metadata removal, unit converters, prayer times, and Piclabs Draw.
+
+**Privacy:** local tools process files in the browser. The only exception is optional: the "Fix with AI" button in the OCR tools sends the recognised text, never the image, to Google for correction.
+
+### Run locally
+
+The site is static: no build step, no dependencies.
+
+```bash
+git clone <repo-url> piclabs
+cd piclabs
+python3 -m http.server 8080
+# open http://localhost:8080
+```
+
+Any static server works (`npx serve`, nginx, Cloudflare Pages…). Some tools need HTTPS or localhost for browser APIs (camera, clipboard, Service Worker).
+
+Layout: `index.html` entry point, `app.js` app logic, `toolmap.js` the tool map, `tools-impl-*.js` tool implementations in batches, `i18n-ar.js` Arabic strings, `sw.js` offline support, and the `tools/` and `ar/tools/` page directories.
+
+### Contributing
+
+Licensed under AGPL-3.0: you may use, modify and distribute it, and any modified version offered as a network service must publish its source under the same license.
