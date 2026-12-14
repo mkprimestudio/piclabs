@@ -1,4 +1,19 @@
-# Piclabs — 601 أدوات ملفات تعمل داخل المتصفح
+<div align="center">
+
+# Piclabs
+
+**601 أداة ملفات تعمل داخل متصفحك — ملفاتك على جهازك.**
+**601 file tools that run in your browser — your files stay on your device.**
+
+[![Website](https://img.shields.io/badge/piclabs.app-live-2563EB?style=flat-square&logo=googlechrome&logoColor=white)](https://piclabs.app)
+[![Tools](https://img.shields.io/badge/tools-601-2563EB?style=flat-square)](https://piclabs.app/all-tools)
+[![License](https://img.shields.io/badge/license-AGPL--3.0-2563EB?style=flat-square)](LICENSE)
+[![No sign-up](https://img.shields.io/badge/sign--up-not%20required-0F172A?style=flat-square)](#)
+[![Offline](https://img.shields.io/badge/offline-after%20first%20visit-0F172A?style=flat-square)](#)
+
+<a href="https://piclabs.app"><img src="docs/screenshot.png" alt="Piclabs home page — free file tools that work privately in your browser" width="880"></a>
+
+</div>
 
 **العربية** · [English below](#english)
 
