@@ -167,6 +167,7 @@ document.addEventListener("input",e=>{
 document.addEventListener("change",e=>{
  const t=e.target;
  if(!t||t.tagName!=="INPUT"||t.type!=="file")return;
+ if(t.dataset&&t.dataset.noImgflow)return;
  const f=t.files&&t.files[0];
  if(!f)return;
  try{f.__count=t.files.length}catch(e){}

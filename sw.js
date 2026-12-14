@@ -4,9 +4,8 @@
    and third-party libraries are cached the first time they are used, so a tool keeps working
    offline after one online visit. */
 "use strict";
-var V = "2026-12-10k103";
+var V = "2026-12-12k201";
 var CACHE = "pl-static-" + V;
-var BASE = self.registration.scope.replace(self.location.origin, "").replace(/\/$/, "");
 var SHELL = [
   "/", "/category", "/tool", "/privacy", "/404",
   "/style.css?v=" + V, "/app.js?v=" + V, "/boot.js?v=" + V, "/settings.js?v=" + V,
@@ -45,9 +44,9 @@ self.addEventListener("install", function (e) {
   HAD_ACTIVE = !!self.registration.active; /* an update, not a first install */
   e.waitUntil(caches.open(CACHE).then(function (c) {
     return Promise.all(SHELL.map(function (u) {
-      return fetch(BASE + u, { cache: "reload" }).then(function (res) {
+      return fetch(u, { cache: "reload" }).then(function (res) {
         if (!res || !res.ok) return;
-        return storable(res).then(function (s) { return c.put(BASE + u, s); });
+        return storable(res).then(function (s) { return c.put(u, s); });
       }).catch(function () {});
     }));
   }).then(function () { return self.skipWaiting(); }));
@@ -68,11 +67,11 @@ self.addEventListener("activate", function (e) {
 });
 
 function navKey(p) {
-  if (p === BASE + "/" || p === BASE + "/index" || p === BASE + "/index.html") return BASE + "/";
-  if (p === BASE + "/category" || p === BASE + "/category.html") return BASE + "/category";
-  if (p === BASE + "/tool" || p === BASE + "/tool.html") return BASE + "/tool";
-  if (p === BASE + "/privacy" || p === BASE + "/privacy.html") return BASE + "/privacy";
-  if (p === BASE + "/404" || p === BASE + "/404.html") return BASE + "/404";
+  if (p === "/" || p === "/index" || p === "/index.html") return "/";
+  if (p === "/category" || p === "/category.html") return "/category";
+  if (p === "/tool" || p === "/tool.html") return "/tool";
+  if (p === "/privacy" || p === "/privacy.html") return "/privacy";
+  if (p === "/404" || p === "/404.html") return "/404";
   return p;
 }
 
@@ -93,8 +92,13 @@ function cleanPath(p) {
    or Chrome rejects it with ERR_FAILED */
 function page(res, status) {
   var code = status || 200;
+  /* a plain-text file such as the third-party notices has to stay text/plain when it is
+     navigated to: served as text/html the browser swallows every <...> URL and address
+     inside the notices, so the notice arrives incomplete */
+  var ct = /^text\/plain/i.test((res.headers && res.headers.get("Content-Type")) || "")
+    ? "text/plain; charset=utf-8" : "text/html; charset=utf-8";
   return res.blob().then(function (b) {
-    return new Response(b, { status: code, statusText: code === 404 ? "Not Found" : "OK", headers: { "Content-Type": "text/html; charset=utf-8" } });
+    return new Response(b, { status: code, statusText: code === 404 ? "Not Found" : "OK", headers: { "Content-Type": ct } });
   });
 }
 
@@ -126,7 +130,7 @@ async function nav(req, url) {
   var cc = await caches.open(CACHE);
   var hit = await cc.match(key);
   if (!hit) hit = await cc.match(key, { ignoreSearch: true });
-  if (!hit) hit = await cc.match(BASE + "/");
+  if (!hit) hit = await cc.match("/");
   if (hit) return page(hit, 200);
   return new Response(FALLBACK, { status: 200, headers: { "Content-Type": "text/html; charset=utf-8" } });
 }

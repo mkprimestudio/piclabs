@@ -1,4 +1,3 @@
-var PLR=(window.PLROOT||"");
 /* piclabs tools - text studio: the "add text" tools for images and PDFs.
    The file itself is the preview: the text sits on it, it is dragged into place on the
    file, and every control (font, size, colour, opacity, angle, outline, shadow, box,
@@ -14,12 +13,12 @@ const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 
 /* ---------- fonts: one short list, each covers Arabic and English ---------- */
 const FONTS=[
- {id:"cairo",en:"Cairo",ar:"القاهرة",regular:PLR+"/fonts/Cairo-Regular.ttf",bold:PLR+"/fonts/Cairo-Bold.ttf"},
- {id:"almarai",en:"Almarai",ar:"المراعي",regular:PLR+"/fonts/Almarai-Regular.ttf",bold:PLR+"/fonts/Almarai-Bold.ttf"},
- {id:"amiri",en:"Amiri",ar:"أميري",regular:PLR+"/fonts/Amiri-Regular.ttf",bold:null},
- {id:"naskh",en:"Naskh",ar:"نسخ",regular:PLR+"/fonts/NotoNaskhArabic-Regular.ttf",bold:null},
- {id:"figtree",en:"Figtree",ar:"فيجتري",regular:PLR+"/fonts/Figtree-Regular.ttf",bold:PLR+"/fonts/Figtree-Bold.ttf"},
- {id:"bricolage",en:"Bricolage",ar:"بريكولاج",regular:PLR+"/fonts/Bricolage-Regular.ttf",bold:PLR+"/fonts/Bricolage-Bold.ttf"}
+ {id:"cairo",en:"Cairo",ar:"القاهرة",regular:"/fonts/Cairo-Regular.ttf",bold:"/fonts/Cairo-Bold.ttf"},
+ {id:"almarai",en:"Almarai",ar:"المراعي",regular:"/fonts/Almarai-Regular.ttf",bold:"/fonts/Almarai-Bold.ttf"},
+ {id:"amiri",en:"Amiri",ar:"أميري",regular:"/fonts/Amiri-Regular.ttf",bold:null},
+ {id:"naskh",en:"Naskh",ar:"نسخ",regular:"/fonts/NotoNaskhArabic-Regular.ttf",bold:null},
+ {id:"figtree",en:"Figtree",ar:"فيجتري",regular:"/fonts/Figtree-Regular.ttf",bold:"/fonts/Figtree-Bold.ttf"},
+ {id:"bricolage",en:"Bricolage",ar:"بريكولاج",regular:"/fonts/Bricolage-Regular.ttf",bold:"/fonts/Bricolage-Bold.ttf"}
 ];
 const fontOf=id=>FONTS.find(f=>f.id===id)||FONTS[0];
 const bytesCache={};

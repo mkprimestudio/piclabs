@@ -1,10 +1,9 @@
-var PLR=(window.PLROOT||"");
 /* piclabs tools - theme + language settings, remembered between visits */
 (()=>{
 "use strict";
 const KEY_T="pl_theme",KEY_L="pl_lang";
 const read=(k,d)=>{try{return localStorage.getItem(k)||d}catch(e){return d}};
-const pathAr=/^\/ar(\/|$)/.test(location.pathname.slice(PLR.length)||"/");
+const pathAr=/^\/ar(\/|$)/.test(location.pathname);
 /* a prerendered page has its language in the URL, so the URL decides there: an English
    page must not turn half-Arabic because of a stored preference, and the other language
    is one click away on its own address */
@@ -16,7 +15,18 @@ const AR={
  "The tools people reach for every day. Hand-picked, we don't track usage.":"الأدوات التي يعود إليها الناس كل يوم. مختارة يدويًا، ولا نتتبع الاستخدام.",
  "Browse tools":"تصفح الأدوات","More in this category":"المزيد في هذا القسم",
  "Every file tool, right in your browser.":"كل أدوات الملفات، داخل متصفحك.",
- "PDFs, images, data and code, handled in your browser. Your files stay on your device. The OCR tools send only the text they read, never the image, to be corrected.":"ملفات PDF والصور والبيانات والكود، كلها بتشتغل جوه متصفحك. ملفاتك بتفضل على جهازك. أدوات تحويل الصور لنص بتبعت النص اللي قرأته بس — مش الصورة — يتصحّح بالذكاء الاصطناعي.",
+ "Free file tools that work privately in your browser":"أدوات ملفات مجانية بتشتغل بخصوصية جوه متصفحك",
+ "Compress, convert, edit, and protect PDFs, images, and more — without uploading your files.":"اضغط وحوّل وعدّل واحمِ ملفات PDF والصور وغيرها، من غير ما ترفع ملفاتك.",
+ "Browse all tools":"تصفح كل الأدوات",
+ "What do you want to do?":"عايز تعمل إيه؟",
+ "No matching tools found. Try another search.":"مفيش أدوات مطابقة. جرّب بحث تاني.",
+ "Private by default":"الخصوصية هي الأصل",
+ "Files stay on your device":"الملفات بتفضل على جهازك",
+ "No account required":"مش محتاج حساب",
+ "No upload for local tools":"الأدوات المحلية مابترفعش حاجة",
+ "Works offline after installation":"بتشتغل بدون إنترنت بعد التثبيت",
+
+ "PDFs, images, data and code, handled in your browser. Your files stay on your device. The OCR tools send only the text they read, never the image, to be corrected.":"ملفات PDF والصور والبيانات والكود، كلها بتشتغل جوه متصفحك. ملفاتك بتفضل على جهازك. أدوات تحويل الصور لنص بتبعت النص اللي قرأته بس، مش الصورة، يتصحّح بالذكاء الاصطناعي.",
  "people using piclabs tools":"شخص يستخدم أدوات بيك لابس",
  "free tools":"أداة مجانية","No sign-up":"بدون تسجيل","Works offline once loaded":"تعمل بدون إنترنت بعد التحميل",
  "Search tools, e.g. merge pdf":"ابحث عن أداة…","Search tools":"ابحث عن أداة",
@@ -102,7 +112,7 @@ function gear(){
 let TOOLAR={};
 const loadToolAR=()=>new Promise(res=>{
  if(window.PL_AR){TOOLAR=window.PL_AR;return res()}
- const sc=document.createElement("script");sc.src=PLR+"/i18n-ar.js?v="+BUILD;
+ const sc=document.createElement("script");sc.src="/i18n-ar.js?v="+BUILD;
  sc.onload=()=>{TOOLAR=window.PL_AR||{};res()};
  sc.onerror=()=>res();
  document.head.append(sc);
@@ -165,7 +175,7 @@ function applyDom(){
  document.querySelectorAll("[aria-label]").forEach(el=>{const v=el.getAttribute("aria-label");const t=AR[v]||TOOLAR[v];if(t)el.setAttribute("aria-label",t)});
  document.querySelectorAll("[title]").forEach(el=>{const v=el.getAttribute("title");const t=AR[v]||TOOLAR[v];if(t)el.setAttribute("title",t)});
 }
-const BUILD="2026-12-10k103";
+const BUILD="2026-12-12k201";
 const markBuild=()=>{
  const f=document.querySelector("footer .wrap");if(!f||f.querySelector(".pl-build"))return;
  const s=document.createElement("span");s.className="pl-build";s.textContent="build "+BUILD;
@@ -180,7 +190,7 @@ const regSW=()=>{
  if(!("serviceWorker" in navigator))return;
  const h=location.hostname;
  if(location.protocol!=="https:"&&h!=="localhost"&&h!=="127.0.0.1")return;
- try{navigator.serviceWorker.register(PLR+"/sw.js",{scope:PLR+"/",updateViaCache:"none"}).then(r=>{swReg=r}).catch(()=>{})}catch(e){}
+ try{navigator.serviceWorker.register("/sw.js",{scope:"/",updateViaCache:"none"}).then(r=>{swReg=r}).catch(()=>{})}catch(e){}
  try{navigator.serviceWorker.addEventListener("message",e=>{const d=e.data||{};if(d.type==="PL_SW_UPDATED")location.reload()})}catch(e){}
  const check=()=>{if(!swReg)return;const t=Date.now();if(t-swChecked<1800000)return;swChecked=t;try{swReg.update()}catch(e){}};
  document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")check()});
@@ -197,18 +207,32 @@ const toast=(msg)=>{
 const ICON_INSTALL='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4.5v9.6"/><path d="M7.7 10.3 12 14.6l4.3-4.3"/><path d="M5.5 19h13"/></svg>';
 const installBtn=()=>{
  const host=document.querySelector(".hero .wrap");if(!host)return;
+ if(host.querySelector(".pl-install-btn"))return;   /* already offered once: never render a second button */
  const b=document.getElementById("pl-install"),c=claimEl();
  if(standalone()){if(b)b.remove();if(c)c.hidden=false;return}
  if(c)c.hidden=true;
  if(b)return;
  const el=document.createElement("div");el.id="pl-install";el.className="pl-install";
  el.innerHTML='<button type="button" class="pl-install-btn">'+ICON_INSTALL+'<span></span></button><p class="pl-install-note"></p>';
- el.querySelector("button span").textContent=T("Install app");
- el.querySelector(".pl-install-note").innerHTML=T("Adds piclabs to your home screen.")+"<br>"+T("Works offline after the first visit.");
- el.querySelector("button").addEventListener("click",async()=>{
+ const btn=el.querySelector("button"), note=el.querySelector(".pl-install-note");
+ btn.querySelector("span").textContent=T("Install app");
+ note.innerHTML=T("Adds piclabs to your home screen.")+"<br>"+T("Works offline after the first visit.");
+ btn.addEventListener("click",async()=>{
   if(!deferred){toast(T("Menu \u2192 Add to Home screen"));return}
-  const p=deferred;deferred=null;el.remove();const c2=claimEl();if(c2)c2.hidden=false;try{p.prompt();await p.userChoice}catch(e){}
+  const p=deferred;deferred=null;
+  if(el.parentNode)el.remove();
+  if(btn.parentNode)btn.remove();
+  if(note.parentNode)note.remove();
+  const c2=claimEl();if(c2)c2.hidden=false;try{p.prompt();await p.userChoice}catch(e){}
  });
+ const slot=document.getElementById("hbtn-install");
+ if(slot){
+  /* the hero has a button row: put Install app next to Browse all tools, note under both */
+  slot.replaceWith(btn);
+  const row=document.getElementById("hbtns");
+  if(row&&row.parentNode)row.parentNode.insertBefore(note,row.nextSibling);
+  return;
+ }
  const s=host.querySelector(".search");
  if(s)host.insertBefore(el,s);else host.appendChild(el);
 };
