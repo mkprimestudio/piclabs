@@ -10,20 +10,40 @@ const CATS=[
 {id:"Files",slug:"files",label:"Files",color:"#f76b15",blurb:"ZIP, rename, hash and inspect files.",blurbAr:"اضغط وسمّي واعمل هاش وافحص الملفات."},
 {id:"Security",slug:"security",label:"Security",color:"#30a46c",blurb:"Passwords, encryption and privacy helpers.",blurbAr:"كلمات مرور وتشفير وأدوات خصوصية."},
 {id:"Privacy",slug:"privacy",label:"Privacy",color:"#0b7285",blurb:"Lock files with passwords, strip hidden metadata and blur faces.",blurbAr:"اقفل الملفات بكلمات سر وشيل البيانات المخفية واطمس الوجوه."},{id:"Text",slug:"text",label:"Text",color:"#0091ff",blurb:"Count, convert, compare and clean text.",blurbAr:"عدّ وحوّل وقارن ونظّف النص."},
+{id:"Prompts",slug:"prompts",label:"AI Prompts",color:"#7c3aed",blurb:"Copy-ready prompts for AI: writing, images, design, video, code and more.",blurbAr:"برومبتات جاهزة للذكاء الاصطناعي: كتابة وصور وتصميم وفيديو وبرمجة وأكتر."},
 {id:"Business",slug:"business",label:"Business",color:"#ab6400",blurb:"Invoices, quotes and money calculators.",blurbAr:"فواتير وعروض أسعار وحاسبات فلوس."},
 {id:"Social",slug:"social",label:"Social",color:"#d6409f",blurb:"Sizes, captions and tools for creators.",blurbAr:"مقاسات وتعليقات وأدوات لصنّاع المحتوى."},
 {id:"Utilities",slug:"utilities",label:"Utilities",color:"#5c6b7a",blurb:"Converters, calculators and everyday helpers.",blurbAr:"محوّلات وحاسبات وأدوات يومية."},
 {id:"Conversion",slug:"conversion",label:"Conversion",color:"#0f9488",blurb:"Length, weight, temperature and every other unit, with the formula shown.",blurbAr:"طول ووزن وحرارة وأي وحدة تانية، مع المعادلة ظاهرة."},
 {id:"Developer",slug:"developer",label:"Developer",color:"#3e63dd",blurb:"Regex, JWT, hashes, formatters and encoders.",blurbAr:"Regex وJWT وهاشات ومنسّقات ومرمّزات."}];
 /* one-word category names for titles: "Images tools" reads as a typo, "Image tools" does not */
-const CATONE={PDF:"PDF",Office:"Office",Images:"Image",Media:"Audio and video",Data:"Data",Design:"Design",Files:"File",Security:"Security",Privacy:"Privacy",Text:"Text",Business:"Business",Social:"Social",Utilities:"Utility",Conversion:"Conversion",Developer:"Developer"};
+const CATONE={PDF:"PDF",Office:"Office",Images:"Image",Media:"Audio and video",Data:"Data",Design:"Design",Files:"File",Security:"Security",Privacy:"Privacy",Text:"Text",Business:"Business",Social:"Social",Utilities:"Utility",Conversion:"Conversion",Developer:"Developer",Prompts:"AI prompt"};
+const BLURB_AR={PDF:"دمج وتقسيم وضغط وتوقيع وحجب ملفات PDF.",Office:"تحويلات Word وExcel وPowerPoint، من وإلى PDF.",Images:"ضغط وتحويل وتغيير مقاس واقتصاص وتعديل الصور.",Media:"اقتصاص وتحويل وتسجيل الصوت والفيديو.",Data:"تنظيف وتحويل واستكشاف CSV وJSON.",Design:"ألوان وتدرجات ومولّدات CSS وSVG.",Files:"ضغط وإعادة تسمية وحساب هاش وفحص الملفات.",Security:"كلمات مرور وتشفير وأدوات خصوصية.",Privacy:"قفل الملفات بكلمات سر وإزالة البيانات المخفية وتمويه الوجوه.",Text:"عدّ وتحويل ومقارنة وتنظيف النصوص.",Business:"فواتير وعروض أسعار وحسابات مالية.",Social:"مقاسات وتعليقات وأدوات لصنّاع المحتوى.",Utilities:"محوّلات وحاسبات وأدوات يومية.",Conversion:"طول ووزن وحرارة وأي وحدة أخرى، مع إظهار المعادلة.",Developer:"Regex وJWT وهاشات ومنسّقات ومرمّزات."};
+CATS.forEach(c=>{if(BLURB_AR[c.id])c.blurbAr=BLURB_AR[c.id]});
 window.PLTL=(en,ar)=>{try{return(document.documentElement.lang==="ar")?ar:en}catch(e){return en}};
 window.PLTR=t=>{try{const ar=(window._AR&&_AR())||document.documentElement.lang==="ar"||localStorage.getItem("pl_lang")==="ar";return(ar&&window.PL_AR&&window.PL_AR[t])||t}catch(e){return t}};
 /* category colour used as a tile fill: the brand hue, darkened only where white text would miss AA */
-const TILE={PDF:"#df2026",Office:"#1a4fa0",Images:"#2b4eff",Media:"#8e4ec6",Data:"#0e8073",Design:"#e0004f",Files:"#c14d07",Security:"#268055",Privacy:"#0a6474",Text:"#0074cc",Business:"#a66100",Social:"#cc2c91",Utilities:"#5c6b7a",Conversion:"#0f7d74",Developer:"#3e63dd"};
+const TILE={PDF:"#df2026",Office:"#1a4fa0",Images:"#2b4eff",Media:"#8e4ec6",Data:"#0e8073",Design:"#e0004f",Files:"#c14d07",Security:"#268055",Privacy:"#0a6474",Text:"#0074cc",Business:"#a66100",Social:"#cc2c91",Utilities:"#5c6b7a",Conversion:"#0f7d74",Developer:"#3e63dd",Prompts:"#6d28d9"};
 const POPULAR=["pdf-merge","draw","cv-builder","pdf-compress","pdf-to-docx","image-to-text","image-compress","image-convert","word-counter","image-crop","image-resize","qr-generator","pdf-split","json-formatter","password-generator","hijri-date-converter","unit-converter","arabic-text-cleaner","egyptian-id-reader","prayer-times","zakat-calculator"];
 const $=(s,r=document)=>r.querySelector(s),T=window.TOOLS,bySlug=Object.fromEntries(T.map(t=>[t.s,t]));
 const catOf=id=>CATS.find(c=>c.id===id),q=k=>new URLSearchParams(location.search).get(k);
+/* ---- Arabic names, category labels and the per-tool privacy badge ---- */
+const tn=t=>PLTR(t.n),td=t=>PLTR(t.d||"");
+const CATAR={PDF:"PDF",Office:"المستندات المكتبية",Images:"الصور",Media:"الصوت والفيديو",Data:"البيانات",Design:"التصميم",Files:"الملفات",Security:"الأمان",Privacy:"الخصوصية",Text:"النصوص",Business:"الأعمال",Social:"وسائل التواصل",Utilities:"الأدوات المساعدة",Conversion:"تحويل الوحدات",Developer:"المطورون",Prompts:"برومبتات الذكاء الاصطناعي"};
+const inCat=(t,id)=>t.c===id||(Array.isArray(t.x)&&t.x.indexOf(id)>-1);
+const promptTool=T.find(t=>t.c==="Prompts");
+const promptCount=()=>{const m=promptTool&&/(\d+)\s+ready-to-use prompts/.exec(promptTool.d||"");return m?+m[1]:T.filter(t=>t.c==="Prompts").length};
+const catCount=c=>c.id==="Prompts"?promptCount():T.filter(t=>t.c===c.id).length;
+const catHref=c=>((document.documentElement.lang==="ar"?"/ar":"")+"/tools/category/"+c.slug+"/");
+const langRoot=()=>document.documentElement.lang==="ar"?"/ar":"";
+const usedHref=()=>{try{if(document.body&&document.body.dataset&&document.body.dataset.page==="home")return "#used"}catch(e){}return langRoot()+"/#used"};
+const privacyHref=()=>langRoot()+"/privacy/";
+const catName=c=>PLTL(c.label,CATAR[c.id]||(window.PL_AR&&PL_AR[c.label])||c.label);
+const PB={local:["On your device","محلي","The file is processed in your browser and is not uploaded.","يعمل بالكامل على جهازك، ولا يتم رفع الملف."],
+ text:["Text only","نص فقط","Only the extracted text is sent for AI correction, never the file.","يرسل النص فقط للمعالجة، وليس الملف."],
+ net:["Needs internet","يحتاج اتصالًا","This tool sends data over the internet to work.","تحتاج الأداة إلى اتصال بالإنترنت لتعمل."]};
+const pbadge=(t,extra)=>{const k=t&&t.p;if(!k||!PB[k])return"";const b=PB[k];
+ return `<span class="pb pb-${k}${extra?" "+extra:""}" title="${esc(PLTL(b[2],b[3]))}"><span class="pb-d" aria-hidden="true"></span>${esc(PLTL(b[0],b[1]))}</span>`};
 /* Arabic counted nouns: 1 one, 2 two, 3-10 few, 11-99 many, 100+ single */
 const CNT=(n,one,two,few,many,single,en)=>(document.documentElement.lang==="ar"&&window.ARPL)?window.ARPL(n,one,two,few,many,single):`${n} ${en}`;
 const SEO=document.body.dataset.seo==="1",metaSlug=()=>((document.querySelector('meta[name="pl-tool"]')||{}).content||"");
@@ -174,28 +194,54 @@ const cover=(t,c,bare)=>{
 const card=(t,bare)=>{const c=catOf(t.c),feat=POPULAR.includes(t.s);
  return `<a class="tcard" href="${href(t)}" style="--cat:${c.color}">
  <div class="cover">${cover(t,c,bare)}</div>
- <div class="body"><div class="meta">${bare?"":`<span>${esc(c.label)}</span>`}${feat?'<span class="feat">Featured</span>':""}</div>
- <div class="head"><span class="ic">${icon(t.c)}</span><h3>${esc(PLTR(t.n))}</h3></div>
- <p>${esc(t.d||c.blurb)}</p>
- <div class="open">Open <span aria-hidden="true">&#8594;</span></div></div></a>`};
+ <div class="body"><div class="meta">${bare?"":`<span>${esc(catName(c))}</span>`}${pbadge(t)}${feat?`<span class="feat">${esc(PLTL("Featured","مميز"))}</span>`:""}</div>
+ <div class="head"><span class="ic">${icon(t.c)}</span><h2>${esc(tn(t))}</h2></div>
+ <p>${esc(td(t)||c.blurb)}</p>
+ <div class="open">${esc(PLTL("Open","افتح"))} <span aria-hidden="true">&#8594;</span></div></div></a>`};
 function search(term){term=term.trim().toLowerCase();if(!term)return[];
- return T.map(t=>{const n=t.n.toLowerCase(),d=(t.d||"").toLowerCase();let s=0;
-  const c=catOf(t.c)||{},cl=String(c.label||"").toLowerCase(),ca=String((window.PL_AR&&PL_AR[c.label])||"").toLowerCase();
-  const ws=term.split(/\s+/);
+ const ws=term.split(/\s+/).filter(Boolean),AR=window.PL_AR||{};
+ return T.map(t=>{const c=catOf(t.c)||{};
+  const hay=[t.n,t.d||"",c.label||"",AR[t.n]||"",AR[t.d]||"",AR[c.label]||""].join(" ").toLowerCase();
+  const n=String(t.n).toLowerCase();let s=0;
   if(n.startsWith(term))s=3;else if(n.includes(term))s=2;
-  else if(ws.every(w=>n.includes(w)||d.includes(w)))s=1;
-  else if(cl.includes(term)||(ca&&ca.includes(term))||ws.every(w=>cl.includes(w)||(ca&&ca.includes(w))))s=.5;
-  return[s,t]}).filter(x=>x[0]).sort((a,b)=>b[0]-a[0]||a[1].n.localeCompare(b[1].n)).map(x=>x[1])}
+  else if(hay.includes(term))s=1.5;
+  else if(ws.length&&ws.every(w=>hay.includes(w)))s=1;
+  return [s,t]}).filter(x=>x[0]).sort((a,b)=>b[0]-a[0]||a[1].n.localeCompare(b[1].n)).map(x=>x[1])}
 function chrome(){
- document.body.insertAdjacentHTML("afterbegin",`<header class="top"><div class="wrap"><a class="logo" href="/"><i></i>piclabs <span>tools</span></a><nav class="top"><a href="/category?c=pdf" class="hide">PDF</a><a href="/category?c=images" class="hide">Images</a><a href="/category?c=developer" class="hide">Developer</a><a href="/#all">All tools</a></nav></div></header>`);
- document.body.insertAdjacentHTML("beforeend",`<footer><div class="wrap"><div><b>${SITE.name}</b><br>Free tools that run in your browser. Your files stay on your device; only the text the OCR tools correct leaves the browser.</div><div>${T.length} tools in ${CATS.length} categories<br><a href="/privacy" style="text-decoration:underline">Privacy</a> &middot; <a href="/LICENSES.md" style="text-decoration:underline">Licences</a></div><div class="contact">${PLTL("Software dev: Dr Mohamed Kamal","تطوير البرمجيات: د. محمد كمال")}<br><a href="mailto:hello@piclabs.app">hello@piclabs.app</a></div></div></footer>`)}
+ const L=PLTL;
+ document.body.insertAdjacentHTML("afterbegin",`<header class="top"><div class="wrap">
+  <a class="logo" href="/"><i></i>piclabs <span>tools</span></a>
+  <nav class="top" aria-label="${esc(L("Main navigation","التنقل الرئيسي"))}">
+   <a href="${usedHref()}" class="hide">${esc(L("Most used","الأكثر استخدامًا"))}</a>
+   <button type="button" id="navall" class="navall" aria-expanded="false" aria-controls="navdraw">${esc(L("All tools","كل الأدوات"))}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+   <a href="${privacyHref()}" class="hide">${esc(L("Privacy","الخصوصية"))}</a>
+  </nav>
+  <button type="button" class="burger" id="burger" aria-expanded="false" aria-controls="navdraw" aria-label="${esc(L("Menu","القائمة"))}"><span></span><span></span><span></span></button>
+ </div>
+ <div class="navdraw" id="navdraw" hidden><div class="wrap">
+  <div class="ndhead">${esc(L("Browse by category","تصفّح حسب القسم"))}</div>
+  <div class="ndcats" id="ndcats"></div>
+  <div class="ndlinks"><a href="${usedHref()}">${esc(L("Most used","الأكثر استخدامًا"))}</a><a href="${privacyHref()}">${esc(L("Privacy","الخصوصية"))}</a></div>
+ </div></div></header>`);
+ const dr=$("#navdraw"),bg=$("#burger"),na=$("#navall");
+ const setOpen=o=>{dr.hidden=!o;if(o)dr.scrollTop=0;bg.setAttribute("aria-expanded",String(o));na.setAttribute("aria-expanded",String(o));};
+ bg.addEventListener("click",()=>setOpen(dr.hidden));na.addEventListener("click",()=>setOpen(dr.hidden));
+ document.addEventListener("click",e=>{if(!e.target.closest("#navdraw,#burger,#navall"))setOpen(false)});
+ document.addEventListener("keydown",e=>{if(e.key==="Escape")setOpen(false)});
+ const nd=$("#ndcats");
+ if(nd)nd.innerHTML=CATS.map(c=>`<a href="${catHref(c)}" style="--cat:${c.color}"><span class="ndic">${icon(c.id)}</span><span>${esc(catName(c))}</span><em>${catCount(c)}</em></a>`).join("");
+ const foot=`<footer class="foot-main"><div class="wrap"><div><b>${SITE.name}</b><br>${esc(L("Free tools that run in your browser. Your files stay on your device; only the text the OCR tools correct leaves the browser.","أدوات مجانية تعمل داخل متصفحك. ملفاتك تبقى على جهازك، ولا يخرج منها إلا النص الذي تصححه أدوات OCR."))}</div><div>${esc(CNT(T.length,"أداة واحدة","أداتان","أدوات","أداة","أداة","tools"))} ${esc(L("in","في"))} ${CATS.length} ${esc(L("categories","قسمًا"))}<br><a href="/privacy/" style="text-decoration:underline">${esc(L("Privacy","الخصوصية"))}</a> &middot; <a href="/LICENSES.md" style="text-decoration:underline">${esc(L("Licences","التراخيص"))}</a><br><a href="https://play.google.com/store/apps/details?id=tech.piclabs.app" target="_blank" rel="noopener">${esc(L("Get it on Google Play","التطبيق على Google Play"))}</a></div><div class="contact">${esc(L("Software dev: Dr Mohamed Kamal","تطوير البرمجيات: د. محمد كمال"))}<br><a href="mailto:hello@piclabs.app">hello@piclabs.app</a></div></div></footer>`;
+ const fillFoot=()=>{const st=document.querySelector("footer");if(st){const fc=st.querySelector(".pl-foot-count");if(fc)fc.innerHTML=esc(CNT(T.length,"أداة واحدة","أداتان","أدوات","أداة","أداة","tools"))+" "+esc(L("in","في"))+" "+CATS.length+" "+esc(L("categories","قسمًا"))+"<br>"}else document.body.insertAdjacentHTML("beforeend",foot)};if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",fillFoot);else fillFoot();
+}
 function wireSearch(){const i=$("#q"),r=$("#res"),qs=$("#qs");if(!i)return;let sel=-1;
  const draw=()=>{const m=search(i.value).slice(0,8);sel=-1;
-  r.hidden=!i.value.trim();r.innerHTML=m.length?m.map(t=>`<a href="${href(t)}"><b>${esc(t.n)}</b><small>${esc(t.d||"")}</small></a>`).join(""):`<div class="none">${esc(PLTL("No matching tools found. Try another search.","مفيش أدوات مطابقة. جرّب بحث تاني."))}</div>`};
+  r.hidden=!i.value.trim();
+  r.innerHTML=m.length?m.map(t=>{const c=catOf(t.c);
+   return `<a href="${href(t)}"><span class="rrow"><b>${esc(tn(t))}</b>${pbadge(t)}</span><small><span class="rcat" style="--cat:${c.color}">${esc(catName(c))}</span> · ${esc(td(t))}</small></a>`}).join(""):`<div class="none">${esc(PLTL("No matching tool. Try words like: PDF, image, text, audio.","لم نعثر على أداة مطابقة. جرّب كلمات مثل: PDF، صورة، نص، صوت."))}</div>`};
  if(qs){
-  const SUG=[["Compress PDF","اضغط PDF","compress pdf"],["Merge PDF","ادمج PDF","merge pdf"],
-             ["Convert image","حوّل صورة","convert image"],["Extract text from image","استخرج نص من صورة","extract text from image"],
-             ["Create a CV","اعمل سيرة ذاتية","cv builder"],["Resize image","غيّر مقاس صورة","resize image"]];
+  const SUG=[["Compress PDF","ضغط PDF","compress"],["Merge PDF","دمج PDF","merge"],
+             ["Convert image","تحويل صورة","convert"],["Extract text from image","استخراج نص من صورة","OCR"],
+             ["Create a CV","إنشاء سيرة ذاتية","سيرة"],["Resize image","تغيير حجم صورة","مقاس"]];
   qs.innerHTML=SUG.map(([l,ar,q])=>`<button type="button" class="qchip" data-q="${esc(q)}">${esc(PLTL(l,ar))}</button>`).join("");
   qs.addEventListener("click",e=>{const b=e.target.closest(".qchip");if(!b)return;i.value=b.getAttribute("data-q");i.dispatchEvent(new Event("input"));i.focus()});
  }
@@ -229,29 +275,27 @@ function heroWords(){
 }
 function home(){
  heroWords();
- const rows=CATS.map(c=>({c:c,n:T.filter(t=>t.c===c.id).length})).filter(x=>x.n);
- $("#browse").textContent=`Browse ${T.length} tools`;
- $("#cats").innerHTML=rows.map(({c,n})=>`<a class="ctile" href="/category?c=${c.slug}" style="--cat:${c.color};--tile:${TILE[c.id]||c.color}"><span class="cic">${icon(c.id)}</span><span class="ctext"><b>${esc(PLTL(c.label,(window.PL_AR&&PL_AR[c.label])||c.label))}</b><em>${esc(CNT(n,"أداة واحدة","أداتان","أدوات","أداة","أداة","tools"))}</em></span></a>`).join("");
+ const rows=CATS.map(c=>({c:c,n:catCount(c)})).filter(x=>x.n);
+ $("#browse").textContent=PLTL(`Browse ${T.length} tools`,`تصفّح ${T.length} أداة`);
+ $("#cats").innerHTML=rows.map(({c,n})=>{
+  const l=T.filter(t=>inCat(t,c.id)).slice(0,3);
+  return `<article class="ccard" style="--cat:${c.color};--tile:${TILE[c.id]||c.color}">
+  <a class="cchead" href="${catHref(c)}"><span class="cic">${icon(c.id)}</span><span class="ctext"><b>${esc(catName(c))}</b><em>${c.id==="Prompts"?esc(PLTL(n+" prompts",n+" قالب")):esc(CNT(n,"أداة واحدة","أداتان","أدوات","أداة","أداة","tools"))}</em></span></a>
+  <ul class="cclist">${l.map(t=>`<li><a href="${href(t)}"><span>${esc(tn(t))}</span>${pbadge(t)}</a></li>`).join("")}</ul>
+  <a class="ccall" href="${catHref(c)}">${esc(PLTL(`View all ${c.label} tools`,`عرض كل أدوات ${catName(c)}`))}<span aria-hidden="true">&#8594;</span></a>
+  </article>`}).join("");
  const mu=POPULAR.map(s=>bySlug[s]).filter(Boolean).slice(0,10);
  const muHref=t=>t.s==="draw"?(document.documentElement.lang==="ar"?"/ar/tools/draw/":"/tools/draw/"):href(t);
  $("#mostused").innerHTML=mu.map((t,i)=>{const c=catOf(t.c);
-  return `<li><a href="${muHref(t)}"><span class="num">${String(i+1).padStart(2,"0")}</span><span class="mic" style="--cat:${c.color}">${icon(t.c)}</span><span class="mname">${esc(t.n)}<small>${esc(c.label)}</small></span></a></li>`}).join("");
- $("#sections").innerHTML=rows.map(({c,n},i)=>{
-  const l=T.filter(t=>t.c===c.id),rk=t=>{const k=POPULAR.indexOf(t.s);return k<0?999:k},pick=l.map((t,j)=>[t,j]).sort((a,b)=>rk(a[0])-rk(b[0])||a[1]-b[1]).map(x=>x[0]).slice(0,3),feat=pick[0],more=pick.slice(1);
-  return `<section class="block csec" style="--cat:${c.color}"><div class="wrap">
-  <div class="cshead"><div class="cstext"><span class="csnum">${String(i+1).padStart(2,"0")} ${esc(c.label)}</span><h2>${esc(c.label)} tools</h2><p>${esc(PLTL(c.blurb,c.blurbAr||c.blurb))}</p></div>
-  <a class="cscount" href="/category?c=${c.slug}" aria-label="${esc(c.label)}: ${n} tools"><b>${n}</b><span>${esc(CNT(n,"أداة واحدة","أداتان","أدوات","أداة","أداة","tools").replace(/^\d+\s*/,""))}</span><i aria-hidden="true">&#8594;</i></a></div>
-  ${feat?`<a class="featcard" href="${href(feat)}"><div class="fcover">${cover(feat,c,true)}</div><div class="fmeta"><span class="ftag">${esc(c.label)}</span><b>${esc(feat.n)}</b><p>${esc(feat.d||c.blurb)}</p><span class="fopen">Open <span aria-hidden="true">&#8594;</span></span></div></a>`:""}
-  ${more.length?`<ul class="cslist">${more.map(t=>`<li><a href="${href(t)}"><span class="mic">${icon(t.c)}</span><span class="mname">${esc(t.n)}<small>${esc(t.d||c.blurb)}</small></span></a></li>`).join("")}</ul>`:""}
-  <a class="csall" href="/category?c=${c.slug}">Browse ${n} tools</a>
-  </div></section>`}).join("");
+  return `<li><a href="${muHref(t)}"><span class="num">${String(i+1).padStart(2,"0")}</span><span class="mic" style="--cat:${c.color}">${icon(t.c)}</span><span class="mname">${esc(tn(t))}<small>${esc(catName(c))}</small></span>${pbadge(t)}</a></li>`}).join("");
+ const secs=$("#sections"); if(secs)secs.innerHTML="";
  $("#count").textContent=T.length;
  counter()}
 function counter(){
  const el=$("#users");if(!el)return;
  el.textContent=PLTL("4,000+","أكتر من 4,000");
 }
-function category(){const c=CATS.find(x=>x.slug===q("c"))||CATS[0],l=T.filter(t=>t.c===c.id);
+function category(){const c=CATS.find(x=>x.slug===q("c"))||CATS[0],l=T.filter(t=>inCat(t,c.id));
  const al=(window.PL_AR&&PL_AR[c.label])||(window.PLSET&&PLSET.AR&&PLSET.AR[c.label])||c.label,arT=al.indexOf("أدوات")===0?al:"أدوات "+al;
  const one=CATONE[c.label]||c.label;
  document.title=PLTL(`${one} tools | ${SITE.name}`,`${arT} | ${SITE.name}`);
@@ -269,7 +313,7 @@ function category(){const c=CATS.find(x=>x.slug===q("c"))||CATS[0],l=T.filter(t=
   }};
  setCatHead();[120,300,600,1000].forEach(t=>setTimeout(setCatHead,t));
  $("#blurb").textContent=PLTL(`${c.blurb} ${l.length} tools.`,`${(window.PL_AR&&PL_AR[c.blurb])||c.blurb} ${pluralTools(l.length)}.`);
- const f=$("#f"),g=$("#grid"),show=()=>{const v=f.value.toLowerCase(),m=l.filter(t=>(t.n+" "+t.d).toLowerCase().includes(v));g.innerHTML=m.length?m.map(t=>card(t,true)).join(""):"<p>Nothing here matches. Clear the filter to see all.</p>"};
+ const f=$("#f"),g=$("#grid"),show=()=>{const v=f.value.toLowerCase(),m=l.filter(t=>(t.n+" "+t.d).toLowerCase().includes(v));g.innerHTML=m.length?m.map(t=>card(t,true)).join(""):`<p>${esc(PLTL("Nothing here matches. Clear the filter to see all.","لا يوجد تطابق. امسح كلمة التصفية لعرض كل الأدوات."))}</p>`};
  f.addEventListener("input",show);show()}
 /* a mistyped or renamed tool used to dead-end: no search, no links back, and the generic
    "Tool" title. Give it a real page with a search box and the categories. */
@@ -280,7 +324,7 @@ function notFound(){
  $("#title").textContent=PLTL("That tool does not exist","الأداة دي مش موجودة");
  $("#blurb").textContent=PLTL(`The link may be mistyped, or the tool was renamed. Search all ${T.length} tools, or pick a category.`,`يمكن اللينك فيه غلطة، أو الأداة اتغيّر اسمها. دوّر في ${window.ARPL?window.ARPL(T.length,"أداة واحدة","أداتان","أدوات","أداة","أداة"):T.length+" أداة"}، أو اختار قسم.`);
  const st=$("#stage");st.className="stage live";
- st.innerHTML=`<label class="nf-q">${esc(PLTL("Search the tools","دوّر في الأدوات"))}<input id="nfq" type="search" autocomplete="off" placeholder="${esc(PLTL("e.g. compress, PDF, json","مثل: ضغط، PDF، json"))}"></label><div class="nf-list" id="nfres" aria-live="polite"></div><div class="nf-cats">${CATS.map(c=>`<a href="/category?c=${c.slug}" style="--cat:${c.color}">${esc(PLTL(c.label,catAr(c.label)))}</a>`).join("")}</div>`;
+ st.innerHTML=`<label class="nf-q">${esc(PLTL("Search the tools","دوّر في الأدوات"))}<input id="nfq" type="search" autocomplete="off" placeholder="${esc(PLTL("e.g. compress, PDF, json","مثل: ضغط، PDF، json"))}"></label><div class="nf-list" id="nfres" aria-live="polite"></div><div class="nf-cats">${CATS.map(c=>`<a href="${catHref(c)}" style="--cat:${c.color}">${esc(PLTL(c.label,catAr(c.label)))}</a>`).join("")}</div>`;
  const inp=$("#nfq"),res=$("#nfres");
  const draw=()=>{const term=inp.value.trim(),m=term?search(term).slice(0,10):POPULAR.map(s=>bySlug[s]).filter(Boolean);
   res.innerHTML=(term?"":`<p class="nf-hint">${esc(PLTL("Most used","الأكثر استخدامًا"))}</p>`)+(m.length?m.map(x=>`<a href="${href(x)}"><b>${esc(PLTR(x.n))}</b><span>${esc(PLTL(catOf(x.c).label,catAr(catOf(x.c).label)))}</span></a>`).join(""):`<p class="nf-hint">${esc(PLTL("Nothing matches that.","مفيش حاجة بالاسم ده."))}</p>`)};
@@ -293,15 +337,20 @@ function toolPage(){const t=bySlug[q("t")||metaSlug()];
  if(!SEO){
   const nm=PLTR(t.n);
   document.title=`${nm} | ${PLTL(SITE.name,"بيك لابس")}`;
-  $("#crumb").innerHTML=`<a href="/">Home</a> / <a href="/category?c=${c.slug}">${esc(PLTL(c.label,(window.PLSET&&PLSET.AR&&PLSET.AR[c.label])||c.label))}</a> / ${esc(PLTR(t.n))}`;
-  $("#title").textContent=nm;$("#blurb").textContent=t.d||`Free ${c.label.toLowerCase()} tool.`;
+  $("#crumb").innerHTML=`<a href="/">Home</a> / <a href="${catHref(c)}">${esc(PLTL(c.label,(window.PLSET&&PLSET.AR&&PLSET.AR[c.label])||c.label))}</a> / ${esc(PLTR(t.n))}`;
+  $("#title").textContent=nm;$("#blurb").textContent=td(t)||`Free ${c.label.toLowerCase()} tool.`;
  }
+ const hd=$("#title");
+ if(hd&&!document.querySelector(".pagehead .pb"))hd.insertAdjacentHTML("afterend",`<div class="prow">${pbadge(t)}</div>`);
  const impl=window.IMPL&&window.IMPL[t.s];
  if(impl)impl($("#stage"));
  else if(!navigator.onLine||window.PL_LOAD_FAILED){
   const nm=PLTR(t.n);
   $("#stage").innerHTML=`<span class="tag off">${PLTL("Offline","غير متصل")}</span><h2>${esc(PLTL(t.n+" needs one visit online",nm+" محتاجة زيارة واحدة وإنت متصل"))}</h2><p>${esc(PLTL("You are offline, and this tool has not been opened on this device yet. Open it once while connected and it will work offline after that.","إنت غير متصل، والأداة دي ما اتنفتحتش على الجهاز قبل كده. افتحها مرة واحدة وإنت متصل، وبعدها هتشتغل بدون إنترنت."))}</p>`;
  }
- else $("#stage").innerHTML=`<span class="tag">Coming soon</span><h2>${esc(t.n)} isn’t built yet</h2><p>The tool will run here, in your browser, with no upload.</p>`;
- $("#related").innerHTML=T.filter(x=>x.c===t.c&&x.s!==t.s).slice(0,6).map(x=>card(x,true)).join("")}
-chrome();wireSearch();({home,category,tool:toolPage,notfound:notFound})[document.body.dataset.page]?.();
+ else $("#stage").innerHTML=`<span class="tag">${esc(PLTL("Coming soon","قريبًا"))}</span><h2>${esc(PLTL(t.n+" isn’t built yet",PLTR(t.n)+" لسه مش جاهزة"))}</h2><p>${esc(PLTL("The tool will run here, in your browser, with no upload.","الأداة هتشتغل هنا، في متصفحك، من غير أي رفع."))}</p>`;
+ $("#related").innerHTML=T.filter(x=>inCat(x,t.c)&&x.s!==t.s).slice(0,6).map(x=>card(x,true)).join("")}
+const boot=()=>{chrome();wireSearch();({home,category,tool:toolPage,notfound:notFound})[document.body.dataset.page]?.()};
+/* the Arabic table is a separate script: render after it lands, so no Arabic sentence is built around an English word */
+if(window.PL_AR||document.documentElement.lang!=="ar")boot();
+else{let n=0;const w=setInterval(()=>{if(window.PL_AR||++n>40){clearInterval(w);boot()}},50)}

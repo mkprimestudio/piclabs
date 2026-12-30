@@ -71,14 +71,18 @@ const build=async(resultURL,resultLabel)=>{
  if(!a||!b)return;
  if(panel)panel.remove();
  panel=document.createElement("div");panel.className="pl-if";
+ /* a drag that starts on the comparison belongs to the comparison: never let it reach the
+    tool's drop zone, which would re-add the file and re-run the tool */
+ ["dragenter","dragover"].forEach(ev=>panel.addEventListener(ev,e=>{e.preventDefault();e.stopPropagation()}));
+ panel.addEventListener("drop",e=>{e.preventDefault();e.stopPropagation()});
  const head=document.createElement("div");head.className="pl-if-head";
  const t1=document.createElement("span");t1.textContent=T("Before and after","قبل وبعد");
  const t2=document.createElement("span");t2.textContent=resultLabel||"";
  head.append(t1,t2);
  const frame=document.createElement("div");frame.className="pl-if-frame";
- const base=document.createElement("img");base.src=origURL;base.alt="";
+ const base=document.createElement("img");base.src=origURL;base.alt="";base.draggable=false;
  const top=document.createElement("div");top.className="pl-if-top";
- const timg=document.createElement("img");timg.src=resultURL;timg.alt="";
+ const timg=document.createElement("img");timg.src=resultURL;timg.alt="";timg.draggable=false;
  top.append(timg);frame.append(base,top);
  const bar=document.createElement("div");bar.className="pl-if-bar";
  const same=Math.abs(a.w/a.h-b.w/b.h)<0.03;
@@ -94,6 +98,17 @@ const build=async(resultURL,resultLabel)=>{
   };
   r.addEventListener("input",()=>apply(+r.value));
   apply(100);
+  /* the white handle sits on the image, so the image itself has to move the divider:
+     a horizontal drag anywhere on the frame sets the split (touch-action:pan-y keeps
+     vertical scrolling working) */
+  frame.style.cursor="ew-resize";
+  let pd=null;
+  const setFrom=x=>{const b=frame.getBoundingClientRect();let p=Math.round((x-b.left)/b.width*100);p=Math.max(0,Math.min(100,p));if(lang())p=100-p;r.value=String(p);apply(p)};
+  frame.addEventListener("pointerdown",e=>{pd={x:e.clientX,y:e.clientY,on:false}});
+  frame.addEventListener("pointermove",e=>{if(!pd)return;const dx=e.clientX-pd.x,dy=e.clientY-pd.y;
+   if(!pd.on){if(Math.abs(dx)<5)return;if(Math.abs(dx)<=Math.abs(dy))return;pd.on=true}
+   e.preventDefault();setFrom(e.clientX)});
+  ["pointerup","pointercancel","pointerleave"].forEach(ev=>frame.addEventListener(ev,()=>{pd=null}));
   bar.append(before,r,after);
  }else{
   const tabs=document.createElement("div");tabs.className="pl-if-tabs";
@@ -161,6 +176,9 @@ const hasResult=()=>{const s=stage();if(!s)return false;const own=el=>el.closest
 document.addEventListener("input",e=>{
  if(!autoMode)return;const s=stage();if(!s||!s.contains(e.target))return;
  if(e.target.type==="file")return;
+ /* the before/after slider is a control of its own: moving it must not re-run the tool
+    and reset the comparison back to 100% */
+ if(e.target.closest&&e.target.closest(".pl-if,.pl-if-mini"))return;
  clearTimeout(autoT2);autoT2=setTimeout(autoClick,520);
 },true);
 

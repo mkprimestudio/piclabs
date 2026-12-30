@@ -31,7 +31,7 @@ I["image-dimensions"]=el=>{
     for(const f of files){const bm=await createImageBitmap(f).catch(()=>null);rows.push([f.name,f.type||"—",f.size,bm?bm.width:0,bm?bm.height:0]);if(bm)bm.close&&bm.close()}
     out.innerHTML=`<table style="width:100%;border-collapse:collapse;font-size:.95rem"><thead><tr style="text-align:left;color:var(--mute)"><th style="padding:6px 8px">File</th><th>Type</th><th>Size</th><th>Pixels</th><th>Megapixels</th></tr></thead><tbody>${rows.map(r=>`<tr style="border-top:1px solid var(--line)"><td style="padding:6px 8px">${E(r[0])}</td><td>${E(r[1])}</td><td>${kb(r[2])}</td><td>${r[3]?r[3]+" × "+r[4]:"unreadable"}</td><td>${r[3]?(r[3]*r[4]/1e6).toFixed(2):"—"}</td></tr>`).join("")}</tbody></table>`;
     m.textContent=rows.length+" image"+(rows.length>1?"s":"")+" read.";
-    btn.hidden=false;btn.onclick=()=>navigator.clipboard.writeText("file,type,bytes,width,height\n"+rows.map(r=>[r[0],r[1],r[2],r[3],r[4]].join(",")).join("\n")).then(()=>m.textContent="Copied the table as CSV.");
+    btn.hidden=false;btn.onclick=()=>navigator.clipboard.writeText("file,type,bytes,width,height\n"+rows.map(r=>[r[0],r[1],r[2],r[3],r[4]].join(",")).join("\n")).then(()=>m.textContent=PLTXT("Copied the table as CSV."));
   };
 };
 
@@ -91,7 +91,7 @@ I["image-palette"]=el=>{
   ui(el,`${field("Choose an image",'<input id="f" type="file" accept="image/*">')}<div class="grid" style="margin-top:12px">${num("n","Number of colours",6,2,16)}${num("q","Quality (1-100)",85)}</div><button id="go">Extract palette</button><div id="o" style="margin-top:14px"></div><p class="msg" id="m"></p>`);
   const out=$("#o",el),m=$("#m",el);
   $("#go",el).onclick=async()=>{
-    const f=$("#f",el).files[0];if(!f)return m.textContent="Choose an image first.";
+    const f=$("#f",el).files[0];if(!f)return m.textContent=PLTXT("Choose an image first.");
     const n=Math.max(2,Math.min(16,+$("#n",el).value||6));
     const bm=await createImageBitmap(f);
     const s=Math.min(1,220/Math.max(bm.width,bm.height));
@@ -111,7 +111,7 @@ I["image-palette"]=el=>{
     const total=top.reduce((a,g)=>a+g.n,0)||1;
     const hex=g=>"#"+[g.r,g.g,g.b].map(v=>Math.max(0,Math.min(255,Math.round(v))).toString(16).padStart(2,"0")).join("");
     out.innerHTML=top.map(g=>`<div style="display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)"><span style="width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:${hex(g)}"></span><b style="font-family:ui-monospace,monospace">${hex(g)}</b><span style="color:var(--mute)">rgb(${Math.round(g.r)}, ${Math.round(g.g)}, ${Math.round(g.b)}) · ${(g.n/total*100).toFixed(1)}%</span></div>`).join("")+`<button id="cp" style="margin-top:12px">Copy hex codes</button>`;
-    $("#cp",el).onclick=()=>navigator.clipboard.writeText(top.map(hex).join("\n")).then(()=>m.textContent="Copied.");
+    $("#cp",el).onclick=()=>navigator.clipboard.writeText(top.map(hex).join("\n")).then(()=>m.textContent=PLTXT("Copied."));
     m.textContent=top.length+" dominant colours.";
   };
 };
@@ -132,7 +132,7 @@ I["color-extractor"]=el=>{
       const d=c.getContext("2d").getImageData(sx,sy,1,1).data;
       const hex="#"+[d[0],d[1],d[2]].map(v=>v.toString(16).padStart(2,"0")).join("");
       const mx=Math.max(d[0],d[1],d[2]),mn=Math.min(d[0],d[1],d[2]),l=(mx+mn)/2/255;
-      let h=0,s=0;if(mx!==mn){const dd=mx-mn;s=l>.5?dd/(2-mx/255-mn/255):dd/(mx/255+mn/255);h=mx===d[0]?((d[1]-d[2])/dd+(d[1]<d[2]?6:0)):mx===d[1]?(d[2]-d[0])/dd+2:(d[0]-d[1])/dd+4;h=Math.round(h*60)}
+      let h=0,s=0;if(mx!==mn){const dd=mx-mn;s=l>.5?dd/(510-mx-mn):dd/(mx+mn);h=mx===d[0]?((d[1]-d[2])/dd+(d[1]<d[2]?6:0)):mx===d[1]?(d[2]-d[0])/dd+2:(d[0]-d[1])/dd+4;h=((Math.round(h*60))%360+360)%360}
       out.innerHTML=`<span style="width:56px;height:56px;border-radius:12px;border:1px solid var(--line);background:${hex}"></span><b style="font-family:ui-monospace,monospace;font-size:1.1rem">${hex}</b><span style="color:var(--mute)">rgb(${d[0]}, ${d[1]}, ${d[2]}) · hsl(${h}, ${Math.round(s*100)}%, ${Math.round(l*100)}%) · pixel ${sx}, ${sy}</span><button id="cp">Copy</button>`;
       $("#cp",el).onclick=()=>navigator.clipboard.writeText(hex);
     };
@@ -148,7 +148,7 @@ const combine=(fixedDir)=>el=>{
    <button id="go">Combine</button><div class="outs" id="o"></div><p class="msg" id="m"></p>`);
   const out=$("#o",el),m=$("#m",el);
   $("#go",el).onclick=async()=>{
-    const files=[...$("#f",el).files];if(files.length<2)return m.textContent="Pick at least two images.";
+    const files=[...$("#f",el).files];if(files.length<2)return m.textContent=PLTXT("Pick at least two images.");
     const dir=fixedDir||$("#dir",el).value,gap=+$("#g",el).value||0,fmt=$("#fmt",el).value;
     const bms=[];for(const f of files)bms.push(await createImageBitmap(f));
     let W,H;
@@ -173,7 +173,7 @@ I["contact-sheet"]=el=>{
    <button id="go">Build sheet</button><div class="outs" id="o"></div><p class="msg" id="m"></p>`);
   const out=$("#o",el),m=$("#m",el);
   $("#go",el).onclick=async()=>{
-    const files=[...$("#f",el).files];if(!files.length)return m.textContent="Pick some images first.";
+    const files=[...$("#f",el).files];if(!files.length)return m.textContent=PLTXT("Pick some images first.");
     const cols=Math.max(1,+$("#c",el).value||4),cell=+$("#s",el).value||260,gap=+$("#g",el).value||0,bg=$("#bg",el).value,lb=$("#lb",el).value==="1";
     const rows=Math.ceil(files.length/cols),labelH=lb?26:0;
     const W=cols*cell+(cols+1)*gap,H=rows*(cell+labelH)+(rows+1)*gap;
@@ -199,7 +199,7 @@ I["image-split"]=el=>{
    <button id="go">Split image</button><div class="outs" id="o"></div><p class="msg" id="m"></p>`);
   const out=$("#o",el),m=$("#m",el);
   $("#go",el).onclick=async()=>{
-    const f=$("#f",el).files[0];if(!f)return m.textContent="Choose an image first.";
+    const f=$("#f",el).files[0];if(!f)return m.textContent=PLTXT("Choose an image first.");
     const bm=await createImageBitmap(f),mode=$("#mode",el).value,fmt=$("#fmt",el).value,mime=fmt==="png"?"image/png":"image/jpeg";
     const tiles=[];
     if(mode==="grid"){
@@ -218,8 +218,8 @@ I["image-split"]=el=>{
       out.append(link(b,parts[parts.length-1].name));out.append(document.createElement("br"));
     }
     if(parts.length>1){
-      const btn=document.createElement("button");btn.textContent="Download all as ZIP";btn.style.marginTop="12px";
-      btn.onclick=async()=>{btn.disabled=true;btn.textContent="Zipping…";try{const Z=await ZIP(),zip=new Z();for(const p of parts)zip.file(p.name,p.blob);const b=await zip.generateAsync({type:"blob"});out.append(link(b,f.name.replace(/\.[^.]+$/,"")+"-tiles.zip"))}catch(e){m.textContent=e.message}btn.remove()};
+      const btn=document.createElement("button");btn.textContent=PLTXT("Download all as ZIP");btn.style.marginTop="12px";
+      btn.onclick=async()=>{btn.disabled=true;btn.textContent=PLTXT("Zipping…");try{const Z=await ZIP(),zip=new Z();for(const p of parts)zip.file(p.name,p.blob);const b=await zip.generateAsync({type:"blob"});out.append(link(b,f.name.replace(/\.[^.]+$/,"")+"-tiles.zip"))}catch(e){m.textContent=e.message}btn.remove()};
       out.append(btn);
     }
     m.textContent=tiles.length+" tiles, each "+tiles[0][2]+" × "+tiles[0][3]+" px.";
@@ -233,9 +233,9 @@ I["image-to-ico"]=el=>{
    <button id="go">Make .ico</button><div class="outs" id="o"></div><p class="msg" id="m">Square images work best. Each size is stored as a PNG inside the icon file.</p>`);
   const out=$("#o",el),m=$("#m",el);
   $("#go",el).onclick=async()=>{
-    const f=$("#f",el).files[0];if(!f)return m.textContent="Choose an image first.";
+    const f=$("#f",el).files[0];if(!f)return m.textContent=PLTXT("Choose an image first.");
     const sizes=[16,32,48,64,128,256].filter(s=>$("#s"+s,el).checked);
-    if(!sizes.length)return m.textContent="Tick at least one size.";
+    if(!sizes.length)return m.textContent=PLTXT("Tick at least one size.");
     const bm=await createImageBitmap(f);
     const pngs=[];
     for(const s of sizes){
@@ -266,9 +266,9 @@ I["svg-to-png"]=el=>{
    <button id="go">Convert to PNG</button><div class="outs" id="o"></div><p class="msg" id="m"></p>`);
   const out=$("#o",el),m=$("#m",el);
   $("#go",el).onclick=async()=>{
-    const f=$("#f",el).files[0];if(!f)return m.textContent="Choose an SVG file first.";
+    const f=$("#f",el).files[0];if(!f)return m.textContent=PLTXT("Choose an SVG file first.");
     const text=await f.text();
-    if(!/<svg[\s>]/i.test(text))return m.textContent="That file does not look like an SVG.";
+    if(!/<svg[\s>]/i.test(text))return m.textContent=PLTXT("That file does not look like an SVG.");
     const url=URL.createObjectURL(new Blob([text],{type:"image/svg+xml"}));
     const im=new Image();
     try{await new Promise((res,rej)=>{im.onload=res;im.onerror=()=>rej(Error("This SVG could not be rendered. Files that reference outside images or scripts are blocked by the browser."));im.src=url})}
@@ -292,8 +292,8 @@ I["pdf-page-numbers"]=el=>{
    <button id="go">Add page numbers</button><div class="outs" id="o"></div><p class="msg" id="m"></p>`);
   const out=$("#o",el),m=$("#m",el);
   $("#go",el).onclick=async()=>{
-    const f=$("#f",el).files[0];if(!f)return m.textContent="Choose a PDF first.";
-    m.textContent="Working…";out.innerHTML="";
+    const f=$("#f",el).files[0];if(!f)return m.textContent=PLTXT("Choose a PDF first.");
+    m.textContent=PLTXT("Working…");out.innerHTML="";
     try{
       const L=await PDFLIB(),doc=await L.PDFDocument.load(await f.arrayBuffer(),{ignoreEncryption:true});
       const pages=doc.getPages(),pos=$("#pos",el).value,fmt=$("#fmt",el).value,start=+$("#start",el).value||1,size=+$("#size",el).value||10,mg=+$("#mg",el).value||28,skip=$("#skip",el).value==="1";

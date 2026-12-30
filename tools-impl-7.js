@@ -25,7 +25,7 @@ const colStats=(rowsA,ci)=>{const v=rowsA.map(r=>r[ci]).filter(x=>x!==""&&x!=nul
 const readFile=f=>f.text();
 const csvTool=(fs,btn,run)=>el=>{stage(el,`<label>Choose a CSV file<input type="file" id="f" accept=".csv,.tsv,.txt,text/csv,text/plain"></label><label style="display:block">…or paste data<textarea id="ta" rows="5" spellcheck="false" placeholder="a,b,c&#10;1,2,3"></textarea></label><div class="grid" id="fl"></div><button id="go">${btn}</button><div class="outs" id="out"></div><dl id="res"></dl>`);
  const box=$("#fl",el);window.H.mk(box,fs||[]);
- $("#go",el).onclick=async()=>{const out=$("#out",el),res=$("#res",el);out.innerHTML="";res.innerHTML="";out.textContent="Working…";
+ $("#go",el).onclick=async()=>{const out=$("#out",el),res=$("#res",el);out.innerHTML="";res.innerHTML="";out.textContent=PLTXT("Working…");
   try{const f=$("#f",el).files[0];const txt=f?await readFile(f):$("#ta",el).value;if(!txt.trim())throw Error("Pick a file or paste some data.");
    const v=window.H.vals(box,fs||[]);const r=await run(txt,v,f);out.innerHTML="";
    for(const x of r){if(x.bytes)link(out,x);if(x.rows)rows(res,x.rows);if(x.html)$("#out",el).insertAdjacentHTML("beforebegin",x.html)}

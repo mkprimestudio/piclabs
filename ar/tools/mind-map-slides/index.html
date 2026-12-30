@@ -1,0 +1,741 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="حوّل كل صفحة من ملف PDF أو PowerPoint إلى خريطة ذهنية داخل المتصفح، بأشكال جاهزة للاختيار، بدون رفع الملف وبدون حساب.">
+<meta name="theme-color" content="#3b2fd0">
+<title>خرايط العرض: كل صفحة PDF أو PowerPoint تتحول إلى خريطة | بيك لابس</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#1c1f33;--brand:#3b2fd0;--line:#cfd2e0;--paper:#f3f4f8;--mapw:1100px}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{background:var(--paper);color:var(--ink);font-family:Cairo,Tahoma,"Segoe UI",sans-serif;display:flex;flex-direction:column;height:100dvh;overflow:hidden}
+header{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 12px;background:#fff;box-shadow:0 1px 0 #00000012;z-index:2}
+h1{font-size:20px;font-weight:900;margin-inline-end:auto;letter-spacing:-.5px}
+button,.up{font:inherit;font-weight:700;font-size:14px;line-height:1;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:10px;padding:9px 14px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:hover{border-color:#9aa0bd}
+button:disabled{opacity:.45;cursor:not-allowed}
+button:focus-visible,.node:focus-visible,.up:focus-within{outline:3px solid #ffb000;outline-offset:2px}
+.up{background:var(--brand);color:#fff;border-color:var(--brand);position:relative;overflow:hidden;display:inline-block}
+.up input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:60px}
+.zoomgrp{display:flex;align-items:center;gap:6px}
+#zlabel{font-size:12px;font-weight:700;color:#666;min-width:44px;text-align:center;font-variant-numeric:tabular-nums}
+#styles{display:flex;gap:8px;overflow-x:auto;padding:10px 12px;scrollbar-width:thin;flex:0 0 auto}
+#styles button{white-space:nowrap;flex:0 0 auto}
+#styles .on{background:var(--ink);color:#fff;border-color:var(--ink)}
+#msg{padding:0 12px 8px;font-size:14px;line-height:1.5;color:#3c4160;min-height:22px}
+#msg.err{color:#b3261e;font-weight:700}
+#view{flex:1;min-height:0;overflow:auto;direction:ltr;overscroll-behavior:contain;padding:8px 0 24px}
+#sizer{margin:auto;overflow:hidden}
+#map{position:relative;width:var(--mapw);transform-origin:0 0;direction:rtl}
+#map svg{position:absolute;inset:0;overflow:visible}
+.node{position:absolute;width:310px;min-height:130px;padding:16px 20px;cursor:pointer;background:var(--c);color:#1c1f33;text-align:center;display:flex;flex-direction:column;justify-content:center;gap:4px;transform:translate(-50%,-50%);overflow-wrap:anywhere}
+.node b{font-size:19px;line-height:1.45}
+.node small{font-size:13px;line-height:1.5;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.node em{font-style:normal;font-size:12px;opacity:.7}
+.node i{font-style:normal;font-size:26px;line-height:1}
+.node .num{display:none}
+.root{width:270px;min-height:170px}
+.root b{font-size:23px}
+
+/* ===== الستايلات القديمة ===== */
+#map.cloud{background:linear-gradient(160deg,#fffdf8 0%,#fdf2d9 100%)}
+#map.bubble{background:linear-gradient(180deg,#ffffff 0%,#eaf1ff 100%)}
+#map.box{background:linear-gradient(180deg,#f7f7f7 0%,#e8e8ee 100%)}
+#map.sticky{background:linear-gradient(180deg,#f1ecfb 0%,#ded4f3 100%)}
+#map.chalk{background:linear-gradient(180deg,#262b28 0%,#171a18 100%)}
+#map.space{background:linear-gradient(160deg,#2b2a6b 0%,#0a0920 62%,#070716 100%)}
+#map.pastel{background:linear-gradient(180deg,#fbf4f0 0%,#f2e2d7 100%)}
+#map.project{background:linear-gradient(180deg,#356a50 0%,#20392e 100%)}
+.cloud .node{border-radius:48% 52% 45% 55%/60% 55% 45% 40%;border:3px dashed #0004;padding:22px 34px}
+.bubble .node{border-radius:999px;box-shadow:0 0 0 8px #fff,0 0 0 11px var(--c)}
+.box .node{border-radius:8px;background:#fff;border:3px solid var(--c);border-top-width:14px}
+.sticky .node{border-radius:2px;box-shadow:4px 8px 14px #0003;transform:translate(-50%,-50%) rotate(-2deg)}
+.chalk .node{background:transparent;color:#fff;border:3px dashed var(--c);border-radius:18px}
+.space .node{background:#ffffff1f;color:#fff;border:2px solid var(--c);border-radius:24px;box-shadow:0 0 24px var(--c)}
+.pastel .node{border-radius:60px 12px}
+.project .node{background:#fffbe9;border:6px double var(--c);border-radius:20px}
+
+/* ===== ستايلات جديدة ===== */
+#map.manuscript{background:linear-gradient(180deg,#f8f2e5 0%,#ecdfc6 100%)}
+#map.geometry{background:linear-gradient(180deg,#f4f7fb 0%,#dde5f0 100%)}
+#map.organic{background:linear-gradient(180deg,#fbf8f2 0%,#efe6d8 100%)}
+#map.editorial{background:linear-gradient(180deg,#ffffff 0%,#f4f4f4 100%)}
+.manuscript .node{background:#fffdf6;color:#2b2a26;border:1px solid #c9b18a;border-radius:6px 14px 8px 16px;box-shadow:3px 4px 0 #d9c9a9;font-family:Amiri,Cairo,serif;padding:18px 22px}
+.manuscript .node b{font-size:22px;line-height:1.5}
+.manuscript .root{background:#7b2d26;color:#f7ecd4;border-color:#5c1f1a;border-radius:10px 18px 12px 20px;font-family:Amiri,Cairo,serif}
+.manuscript .root b{font-size:27px}
+.manuscript .node i{filter:sepia(.35)}
+.geometry .node{background:#fff;color:#12263f;border:3px solid var(--c);border-radius:0;box-shadow:8px 8px 0 #12263f14;padding:18px 22px}
+.geometry .node b{letter-spacing:.2px}
+.geometry .root{background:#12263f;color:#f5f9ff;border-color:#12263f;border-radius:0;box-shadow:10px 10px 0 #12263f22}
+.geometry .node::after{content:"";position:absolute;top:-3px;inset-inline-start:-3px;width:16px;height:16px;background:var(--c);border:3px solid #fff}
+.organic .node{border-radius:48% 52% 42% 58%/58% 44% 56% 42%;background:var(--c);color:#33291f;border:none;padding:32px 44px;box-shadow:0 10px 22px #8a6f4d2e}
+.organic .node small:nth-of-type(3){display:none}
+.organic .node b{font-size:18px}
+.organic .root{background:#6b7a4f;color:#fdfbf4;border-radius:56% 44% 50% 50%/50% 58% 42% 50%}
+.editorial .node{background:#fff;border:none;border-top:5px solid var(--c);border-radius:0;box-shadow:0 1px 0 #00000018;text-align:start;align-items:flex-start;padding:20px 22px}
+.editorial .node b{font-size:21px;font-weight:900;line-height:1.35}
+
+.editorial .node .num{display:block;font-size:13px;font-weight:900;color:var(--c);letter-spacing:1px;margin-bottom:2px}
+.editorial .node i{display:none}
+.editorial .root{background:#111;color:#fff;border-top-color:#ff4d1a;border-radius:0;text-align:start;align-items:flex-start}
+.editorial .root b{font-size:25px}
+
+/* ===== العرض التقديمي ===== */
+#show{position:fixed;inset:0;display:none;flex-direction:column;z-index:9;padding:12px;gap:10px}
+#show.open{display:flex}
+#slide{flex:1;overflow:auto;background:#fff;color:#1c1f33;border-radius:18px;border-top:14px solid var(--c);padding:min(6vmin,46px);max-width:1100px;width:100%;margin:auto;box-shadow:0 10px 40px #0002}
+#slide h2{font-size:clamp(22px,4.2vmin,40px);margin-bottom:18px;line-height:1.45}
+#slide ul{padding-inline-start:1.1em}
+#slide li{font-size:clamp(16px,2.5vmin,24px);margin-bottom:10px;line-height:1.8}
+#slide img,#slide canvas{max-width:100%;max-height:55vh;display:block;margin:14px auto;border-radius:8px}
+#slide .note{margin-top:20px;font-size:14px;line-height:1.7;color:#4a4f68;background:#f3f4f8;border-inline-start:4px solid #b9bdd0;border-radius:8px;padding:10px 14px}
+.bar{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;align-items:center}
+#count{background:#fff;padding:5px 12px;border-radius:8px;font-size:13px;font-weight:700;font-variant-numeric:tabular-nums}
+@media(max-width:620px){h1{font-size:18px}.node{width:270px}.root{width:230px}}
+</style>
+<style id="pl-back">
+#plback,#plart{position:fixed;bottom:10px;z-index:4;display:inline-flex;align-items:center;gap:7px;
+padding:7px 12px;border-radius:999px;background:#ffffffeb;color:#1c1f33;text-decoration:none;font:600 13px/1 Cairo,Tahoma,sans-serif;
+box-shadow:0 2px 10px #0000001f;border:1px solid #00000010;backdrop-filter:blur(6px)}
+#plback{inset-inline-start:10px}
+#plart{inset-inline-end:10px}
+#plback:hover,#plart:hover{background:#fff}
+#plback i{width:14px;height:14px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ff3d81 0 45%,#2b4eff 46% 100%);display:inline-block}
+@media (display-mode: fullscreen){#plback,#plart{display:none}}
+</style><link rel="canonical" href="https://piclabs.app/ar/tools/mind-map-slides/"><link rel="alternate" hreflang="en" href="https://piclabs.app/tools/mind-map-slides/"><link rel="alternate" hreflang="ar" href="https://piclabs.app/ar/tools/mind-map-slides/"><link rel="alternate" hreflang="x-default" href="https://piclabs.app/tools/mind-map-slides/"><meta property="og:type" content="website"><meta property="og:title" content="خرايط العرض: كل صفحة PDF أو PowerPoint تتحول إلى خريطة | بيك لابس"><meta property="og:description" content="حوّل كل صفحة من ملف PDF أو PowerPoint إلى خريطة ذهنية داخل المتصفح، بأشكال جاهزة للاختيار، بدون رفع الملف وبدون حساب."><meta property="og:url" content="https://piclabs.app/ar/tools/mind-map-slides/"><meta property="og:site_name" content="Piclabs"><meta property="og:image" content="https://piclabs.app/og.png"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="خرايط العرض: كل صفحة PDF أو PowerPoint تتحول إلى خريطة | بيك لابس"><meta name="twitter:description" content="حوّل كل صفحة من ملف PDF أو PowerPoint إلى خريطة ذهنية داخل المتصفح، بأشكال جاهزة للاختيار، بدون رفع الملف وبدون حساب."><meta name="twitter:image" content="https://piclabs.app/og.png"><script>window.__PL_LANG="ar";</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Mind Map Slides", "url": "https://piclabs.app/ar/tools/mind-map-slides/", "description": "حوّل كل صفحة من ملف PDF أو PowerPoint إلى خريطة ذهنية داخل المتصفح، بأشكال جاهزة للاختيار، بدون رفع الملف وبدون حساب.", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any", "isAccessibleForFree": true, "inLanguage": "ar", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "publisher": {"@type": "Organization", "name": "piclabs tools", "url": "https://piclabs.app/"}}</script></head>
+<body>
+<a id="plback" href="/ar/"><i></i>رجوع إلى بيك لابس</a>
+<a id="plart" href="/ar/learn/mind-map-slides/">شرح الأداة</a>
+<header>
+  <h1 id="brand">خرايط</h1>
+  <label class="up" id="uplabel">ارفع PDF أو PowerPoint<input type="file" id="file" accept=".pdf,.pptx,application/pdf,application/vnd.openxmlformats-officedocument.presentationml.presentation"></label>
+  <button type="button" id="btnShow">عرض تقديمي كامل</button>
+  <button type="button" id="btnLang">English</button>
+  <span class="zoomgrp">
+    <button type="button" id="btnOut" aria-label="تصغير">−</button>
+    <span id="zlabel">100%</span>
+    <button type="button" id="btnIn" aria-label="تكبير">+</button>
+    <button type="button" id="btnFit">ملء العرض</button>
+  </span>
+  <button type="button" id="btnPng">حفظ صورة</button>
+</header>
+<div id="styles" role="group" aria-label="ستايل الخريطة"></div>
+<div id="msg" role="status" aria-live="polite">ده مثال. ارفع ملفك، واضغط على أي فرع علشان تفتح اللي جواه.</div>
+<div id="view"><div id="sizer"><div id="map"></div></div></div>
+<div id="show" role="dialog" aria-modal="true" aria-label="عرض تقديمي">
+  <div id="slide"></div>
+  <div class="bar">
+    <button type="button" id="prev">السابق</button>
+    <span id="count"></span>
+    <button type="button" id="next">التالي</button>
+    <button type="button" id="orig">الصفحة الأصلية</button>
+    <button type="button" id="full">ملء الشاشة</button>
+    <button type="button" id="close">إغلاق</button>
+  </div>
+</div>
+<noscript>الأداة محتاجة JavaScript شغال في المتصفح.</noscript>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+/* ---------- اللغتين ---------- */
+const I18N={
+ ar:{code:"ar",dir:"rtl",title:"خرايط | حوّل ملفك لمايند ماب",brand:"خرايط",upload:"ارفع PDF أو PowerPoint",
+  show:"عرض تقديمي كامل",fit:"ملء العرض",save:"حفظ صورة",zin:"تكبير",zout:"تصغير",lang:"English",
+  stylesLabel:"ستايل الخريطة",dialogLabel:"عرض تقديمي",prev:"السابق",next:"التالي",orig:"الصفحة الأصلية",full:"ملء الشاشة",close:"إغلاق",
+  msg0:"ده مثال. ارفع ملفك، واضغط على أي فرع علشان تفتح اللي جواه.",
+  reading:"بنقرأ الملف…",prog:(i,n)=>"بنقرأ… "+i+" من "+n,
+  done:(p,b)=>"تم: "+p+" صفحة في "+b+" فروع. اضغط على أي فرع تشوف اللي جواه.",
+  scanned:"الملف شكله صور ممسوحة ومفيهوش نص. افتح أي فرع وهنعرض الصفحة نفسها.",
+  branches:n=>n+" فرع",more:n=>"+"+n+" صفحة",page:n=>"صفحة "+n,part:n=>"جزء "+n,slide:n=>"شريحة "+n,
+  saving:"بنجهز الصورة…",saved:n=>"الصورة اتحفظت: "+n,
+  saveErr:"معرفناش نحفظ الصورة على المتصفح ده. جرب تكبّر الشاشة أو تحفظ من متصفح تاني.",
+  libErr:l=>"مكتبة خارجية مش راضية تحمل ("+l+"). اتأكد من النت وجرب تاني.",
+  pwErr:"الملف محمي بكلمة سر. شيل الحماية وارفع تاني.",pdfErr:"الـPDF تالف أو مش مقروء.",
+  xmlErr:"الملف جواه بيانات تالفة، معرفناش نقراه.",
+  typeErr:"الملف مش PDF ولا PPTX. الـPPT القديم مش مدعوم، حوّله PPTX الأول.",emptyErr:"الملف مفيهوش صفحات.",
+  genericErr:"معرفناش نقرأ الملف. تأكد إنه PDF أو PPTX ومش محمي بكلمة سر، واتأكد إن النت شغال.",
+  noContent:"مفيش محتوى نعرضه. ارفع ملف الأول.",origErr:"معرفناش نعرض الصفحة الأصلية."},
+ en:{code:"en",dir:"ltr",title:"Khrayet | Turn any file into a mind map",brand:"Khrayet",upload:"Upload PDF or PowerPoint",
+  show:"Full presentation",fit:"Fit to view",save:"Save image",zin:"Zoom in",zout:"Zoom out",lang:"عربي",
+  stylesLabel:"Map style",dialogLabel:"Presentation",prev:"Previous",next:"Next",orig:"Original page",full:"Fullscreen",close:"Close",
+  msg0:"This is a sample. Upload your file, then tap any branch to open it.",
+  reading:"Reading the file…",prog:(i,n)=>"Reading… "+i+" of "+n,
+  done:(p,b)=>"Done: "+p+" pages in "+b+" branches. Tap any branch to open it.",
+  scanned:"This file looks like scanned images with no text. Open any branch and the page itself will be shown.",
+  branches:n=>n+" branches",more:n=>"+"+n+" more pages",page:n=>"Page "+n,part:n=>"Part "+n,slide:n=>"Slide "+n,
+  saving:"Preparing the image…",saved:n=>"Image saved: "+n,
+  saveErr:"Couldn't save the image in this browser. Try a bigger window or another browser.",
+  libErr:l=>"A library failed to load ("+l+"). Check your connection and try again.",
+  pwErr:"This file is password protected. Remove the password and upload again.",pdfErr:"This PDF is damaged or unreadable.",
+  xmlErr:"The file contains damaged data and could not be read.",
+  typeErr:"Not a PDF or PPTX. Old .ppt is not supported, save it as PPTX first.",emptyErr:"The file has no pages.",
+  genericErr:"Couldn't read the file. Make sure it is a PDF or PPTX, not password protected, and that you are online.",
+  noContent:"Nothing to present. Upload a file first.",origErr:"Couldn't show the original page."}
+};
+let LANG="en",loaded=false;
+const L=()=>I18N[LANG];
+const isRTL=()=>L().dir==="rtl";
+
+/* ---------- تحميل المكتبات الخارجية مع بديل ---------- */
+const CDN={
+  pdfjsLib:[
+    ["/vendor/pdfjs/pdf.min.js","/vendor/pdfjs/"],
+    ["https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js","https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/"],
+    ["https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js","https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/"]
+  ],
+  JSZip:[
+    ["/vendor/jszip/jszip.min.js",""],
+    ["https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js",""],
+    ["https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js",""]
+  ],
+  html2canvas:[
+    ["/vendor/html2canvas/html2canvas.min.js",""],
+    ["https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js",""],
+    ["https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js",""]
+  ]
+};
+const loading={},bases={};
+function loadLib(name){
+  if(window[name])return Promise.resolve({lib:window[name],base:bases[name]||""});
+  if(loading[name])return loading[name];
+  const list=CDN[name]||[];
+  loading[name]=new Promise((resolve,reject)=>{
+    let i=0;
+    const next=()=>{
+      if(i>=list.length)return reject(Object.assign(new Error("lib"),{lib:name}));
+      const [url,base]=list[i++];
+      const s=document.createElement("script");
+      s.src=url;s.async=true;
+      s.onload=()=>{
+        if(!window[name])return next();
+        bases[name]=base;resolve({lib:window[name],base});
+      };
+      s.onerror=()=>next();
+      document.head.appendChild(s);
+    };
+    next();
+  }).catch(e=>{delete loading[name];throw e;});
+  return loading[name];
+}
+const ensurePdf=()=>loadLib("pdfjsLib"),ensureZip=()=>loadLib("JSZip"),ensureH2C=()=>loadLib("html2canvas");
+
+/* ---------- بيانات العرض ---------- */
+const P=["#ffd36e","#ff9eb5","#9ed8ff","#b7e58a","#cdb4ff","#ffb48a","#8fe3d0","#f4a6e8"];
+const SOFT=["#f9d5d3","#d6e8d0","#d5e3f5","#f6e7b8","#e6d6f2","#fbdcc4","#cdebe6","#efd9e3"];
+const STYLES=[
+  {id:"cloud",nameAr:"عصف ذهني",nameEn:"Brainstorm",png:"#fffdf8",cols:P,line:"#8b8b8b"},
+  {id:"bubble",nameAr:"دوائر ملونة",nameEn:"Bubbles",png:"#ffffff",cols:P,line:"#3b2fd0"},
+  {id:"box",nameAr:"مربعات منظمة",nameEn:"Boxes",png:"#f7f7f7",cols:["#e4572e","#17a398","#3b6fd8","#d99a00","#8a4fd0"],line:"#333333"},
+  {id:"sticky",nameAr:"ستيكي نوت",nameEn:"Sticky notes",png:"#eeeaf8",cols:["#fff27a","#ffb3c7","#b5f2a3","#aee4ff"],line:"#444444"},
+  {id:"chalk",nameAr:"سبورة سوداء",nameEn:"Blackboard",png:"#222624",cols:P,line:"#eeeeee"},
+  {id:"space",nameAr:"فضاء",nameEn:"Space",png:"#0a0920",cols:["#5ee7ff","#ff6fd8","#ffd36e","#8dff9e"],line:"#8899bb"},
+  {id:"pastel",nameAr:"باستيل هادي",nameEn:"Soft pastel",png:"#fbf4f0",cols:SOFT,line:"#b08f8f"},
+  {id:"project",nameAr:"مشروع",nameEn:"Project",png:"#2f5d46",cols:["#7a9e5f","#c98a3d","#b5594c","#4f7f8c"],line:"#f5edd0"},
+  {id:"manuscript",nameAr:"مخطوط",nameEn:"Manuscript",png:"#f6efe1",cols:["#7b2d26","#3f5c3a","#8a6a2f","#3c4a6b"],line:"#b7a179",elbow:true},
+  {id:"geometry",nameAr:"هندسة",nameEn:"Geometry",png:"#f2f5f9",cols:["#1d3f66","#0f8b8d","#b8860b","#8b3a62"],line:"#1d3f66",elbow:true},
+  {id:"organic",nameAr:"عضوي",nameEn:"Organic",png:"#faf7f2",cols:["#d9b38c","#a8b48a","#e0c3a0","#c3a68a"],line:"#9c8a6f"},
+  {id:"editorial",nameAr:"تحريري",nameEn:"Editorial",png:"#ffffff",cols:["#ff4d1a","#111111","#1d4ed8","#0f766e"],line:"#111111",elbow:true}
+];
+const ICONS=["💡","🎯","📌","🚀","🧩","📊","🔍","⭐","🛠️","📚"];
+const MAX_BRANCHES=10, MAX_IMG_BYTES=40*1024*1024;
+
+let S=0,Z=1,pdfDoc=null,pdfTask=null,slides=[],idx=0,loadToken=0,rendering=false,userZoomed=false;
+let state={t:"خطة المشروع",b:["البحث","التصميم","التنفيذ","التسويق","المراجعة","التسليم"].map(t=>({t,pages:[{t,lines:["أهداف مرحلة "+t,"المهام المطلوبة","النتيجة المتوقعة"]}]}))};
+
+function setMsg(t,err){const m=$("msg");m.textContent=t;m.classList.toggle("err",!!err);}
+
+/* ---------- بناء الخريطة ---------- */
+function subs(b){
+  if(b.pages.length>1)return b.pages.map(p=>p.t).filter(Boolean);
+  return b.pages[0]?b.pages[0].lines:[]; 
+}
+function render(){
+  const st=STYLES[S],n=state.b.length,rows=Math.ceil(n/2),rowH=215;
+  const H=Math.max(640,rows*rowH+80),m=$("map");
+  m.className=st.id;m.style.height=H+"px";m.setAttribute("dir",isRTL()?"rtl":"ltr");
+  let paths="",nodes="";
+  state.b.forEach((b,i)=>{
+    const onA=i<rows,right=isRTL()?onA:!onA,r=onA?i:i-rows,count=onA?rows:Math.max(1,n-rows);
+    const x=right?910:190,y=H/2+(r-(count-1)/2)*rowH,c=st.cols[i%st.cols.length];
+    const cx=right?650:450;
+    const d=st.elbow
+      ? `M550 ${H/2} H${(550+x)/2} V${y} H${x}`
+      : `M550 ${H/2} C${right?750:350} ${H/2} ${cx} ${y} ${x} ${y}`;
+    paths+=`<path d="${d}" stroke="${st.line}" stroke-width="${st.elbow?2.5:3}" fill="none" stroke-linejoin="round"/>`;
+    const lines=subs(b).slice(0,3);
+    const hidden=Math.max(0,b.pages.length-3);
+    nodes+=`<div class="node" tabindex="0" role="button" data-i="${i}" style="--c:${c};left:${x}px;top:${y}px">`
+      +`<span class="num">${String(i+1).padStart(2,"0")}</span>`
+      +`<i aria-hidden="true">${ICONS[i%ICONS.length]}</i>`
+      +`<b dir="auto">${esc(b.t)}</b>`
+      +lines.map(s=>`<small dir="auto">${esc(s)}</small>`).join("")
+      +(hidden?`<em>${L().more(hidden)}</em>`:"")
+      +`</div>`;
+  });
+  m.innerHTML=`<svg width="1100" height="${H}" aria-hidden="true">${paths}</svg>${nodes}`
+    +`<div class="node root" tabindex="0" role="button" data-i="all" style="--c:${st.cols[0]};left:550px;top:${H/2}px">`
+    +`<b dir="auto">${esc(state.t)}</b><em>${L().branches(state.b.length)}</em></div>`;
+  applyZoom();
+}
+
+/* ---------- التكبير ---------- */
+function applyZoom(){
+  const m=$("map"),s=$("sizer"),h=m.offsetHeight||640;
+  m.style.transform=`scale(${Z})`;
+  s.style.width=(1100*Z)+"px";s.style.height=(h*Z)+"px";
+  $("zlabel").textContent=Math.round(Z*100)+"%";
+  $("btnIn").disabled=Z>=3;$("btnOut").disabled=Z<=0.2;
+}
+function zoom(f){
+  const v=$("view"),cx=(v.scrollLeft+v.clientWidth/2)/Z,cy=(v.scrollTop+v.clientHeight/2)/Z;
+  const nz=Math.min(3,Math.max(.2,Z*f));
+  if(Math.abs(nz-Z)<0.001)return;
+  Z=nz;userZoomed=true;applyZoom();
+  v.scrollLeft=cx*Z-v.clientWidth/2;v.scrollTop=cy*Z-v.clientHeight/2;
+}
+function fit(){
+  const v=$("view"),h=$("map").offsetHeight||640;
+  if(!v.clientWidth)return;
+  Z=Math.min(1,Math.max(.2,Math.min(v.clientWidth/1100,(v.clientHeight-16)/h)));
+  applyZoom();
+}
+let rt=0;
+new ResizeObserver(()=>{clearTimeout(rt);rt=setTimeout(()=>{if(!userZoomed)fit();},120);}).observe($("view"));
+
+/* ---------- العرض التقديمي ---------- */
+function chunkLines(lines){
+  const out=[];let cur=[],len=0;
+  lines.forEach(l=>{
+    const n=String(l).length;
+    if(cur.length&&(len+n>420||cur.length>=7)){out.push(cur);cur=[];len=0;}
+    cur.push(l);len+=n;
+  });
+  if(cur.length)out.push(cur);
+  return out.length?out:[[""]];
+}
+function openShow(i,all){
+  slides=[];
+  const st=STYLES[S];
+  const list=all?state.b:(state.b[i]?[state.b[i]]:[]);
+  list.forEach(b=>{
+    const c=st.cols[state.b.indexOf(b)%st.cols.length];
+    if(b.pages.length>1)slides.push({t:b.t,lines:b.pages.map(p=>p.t).filter(Boolean),c});
+    b.pages.forEach(p=>{
+      chunkLines(p.lines||[]).forEach((part,k)=>slides.push({t:p.t||"",lines:part,c,num:p.num,note:k?null:p.note,img:k?null:(p.img||null)}));
+    });
+  });
+  if(!slides.length){setMsg(L().noContent,1);return;}
+  idx=0;$("show").classList.add("open");$("show").style.background=st.png;draw();
+}
+function draw(){
+  const s=slides[idx];if(!s)return;
+  const el=$("slide");
+  el.style.setProperty("--c",s.c);el.scrollTop=0;
+  const note=s.note?`<div class="note" dir="auto">${esc(s.note)}</div>`:"";
+  const imgs=(s.img||[]).map(u=>`<img src="${u}" alt="">`).join("");
+  el.innerHTML=`<h2 dir="auto">${esc(s.t)}</h2>`
+    +`<ul>${s.lines.filter(l=>String(l).trim()).map(l=>`<li dir="auto">${esc(l)}</li>`).join("")}</ul>`
+    +imgs+note;
+  $("count").textContent=`${idx+1} / ${slides.length}`;
+  $("orig").hidden=!s.num;
+  if(s.num&&!s.lines.some(l=>String(l).trim())&&!s.img)autoOriginal(s);
+}
+async function pageCanvas(num){
+  const doc=pdfDoc;if(!doc)return null;
+  const page=await doc.getPage(num);
+  const v=page.getViewport({scale:1.7});
+  const c=document.createElement("canvas");
+  c.width=Math.round(v.width);c.height=Math.round(v.height);
+  await page.render({canvasContext:c.getContext("2d"),viewport:v}).promise;
+  return c;
+}
+async function autoOriginal(s){
+  const el=$("slide");
+  try{
+    const c=await pageCanvas(s.num);
+    if(c&&slides[idx]===s&&!el.querySelector("canvas"))el.appendChild(c);
+  }catch(e){/* الصفحة مش متاحة */ }
+}
+async function original(){
+  const s=slides[idx];if(!s||!s.num)return;
+  const btn=$("orig");btn.disabled=true;
+  try{
+    const c=await pageCanvas(s.num);
+    if(c&&slides[idx]===s){$("slide").querySelectorAll("canvas").forEach(x=>x.remove());$("slide").prepend(c);}
+  }catch(e){setMsg(L().origErr,1);}
+  finally{btn.disabled=false;}
+}
+function go(d){idx=Math.min(slides.length-1,Math.max(0,idx+d));draw();}
+function closeShow(){$("show").classList.remove("open");if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});}
+function full(){if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});else $("show").requestFullscreen?.().catch(()=>{});}
+
+/* ---------- قراءة PDF ---------- */
+const PUA=/[\uE000-\uF8FF]/g;
+const BIDI=/[\u200B-\u200F\u202A-\u202E\u2066-\u2069\uFEFF]/g;
+function fixLamAlef(t){
+  // بعض ملفات PDF (وورد/ليبر أوفيس) بتخزّن ليجاتشر "لا" مقلوب، فنصلّحه في أول الكلمة فقط
+  return t.replace(/(^|[\s"«(\[])[\u0627]([\u0627\u0623\u0625\u0622])[\u0644]/g,(m,p,c)=>p+"\u0627\u0644"+c);
+}
+function cleanText(s){
+  const t=String(s==null?"":s)
+    .replace(/[\uF0B7\uF0A7\uF0D8\uF0FC\uF0A8\uF0B0]/g,"")
+    .replace(PUA,"")
+    .replace(BIDI,"")
+    .replace(/\u00A0/g," ")
+    .replace(/\s+/g," ")
+    .trim();
+  return fixLamAlef(t);
+}
+function arabicRatio(s){
+  const ar=(s.match(/[\u0600-\u06FF]/g)||[]).length,latin=(s.match(/[A-Za-z]/g)||[]).length;
+  return ar>latin;
+}
+function pageLines(items){
+  const size=it=>{const sc=Math.hypot(it.transform[2],it.transform[3]);return sc||Math.abs(it.height)||10;};
+  const rows=[];
+  items.forEach(it=>{
+    if(!it.str||!it.str.trim())return;
+    const y=it.transform[5],h=Math.abs(it.height)||10;
+    let r=rows.find(r=>Math.abs(r.y-y)<=Math.max(3,h*0.45));
+    if(!r)rows.push(r={y,it:[]});
+    r.it.push(it);
+  });
+  rows.sort((a,b)=>b.y-a.y);
+  const lines=[];
+  rows.forEach(r=>{
+    r.it.sort((a,b)=>a.transform[4]-b.transform[4]);
+    let seg=[r.it[0]];
+    const flush=()=>{
+      if(!seg.length)return;
+      const keep=seg.map(i=>({i,t:cleanText(i.str.normalize("NFKC"))})).filter(o=>o.t);
+      if(!keep.length){seg=[];return;}
+      const h=Math.max(...keep.map(o=>size(o.i)));
+      const rtl=arabicRatio(keep.map(o=>o.t).join(" "));
+      if(rtl)keep.reverse();
+      lines.push({y:r.y,x:keep[0].i.transform[4],h,text:keep.map(o=>o.t).join(" ")});
+      seg=[];
+    };
+    for(let i=1;i<r.it.length;i++){
+      const prev=r.it[i-1],cur=r.it[i];
+      const gap=cur.transform[4]-(prev.transform[4]+(prev.width||0));
+      if(gap>Math.max(26,(Math.abs(prev.height)||10)*2.2)){flush();seg=[cur];}else seg.push(cur);
+    }
+    flush();
+  });
+  lines.sort((a,b)=>b.y-a.y||b.x-a.x);
+  const isNum=t=>/^[\d٠-٩\s\-\/–—.()]+$/.test(t)&&t.length<=6;
+  return lines.filter((l,i,arr)=>!(isNum(l.text)&&(i===0||i===arr.length-1)));
+}
+async function readPdf(buf,onProgress,token){
+  const {lib,base}=await ensurePdf();
+  const worker=base+"pdf.worker.min.js";
+  lib.GlobalWorkerOptions.workerSrc=worker;
+  const task=lib.getDocument({
+    data:new Uint8Array(buf),
+    cMapUrl:base+"cmaps/",cMapPacked:true,
+    standardFontDataUrl:base+"standard_fonts/",
+    isEvalSupported:false
+  });
+  pdfTask=task;
+  const doc=await task.promise;
+  if(token!==loadToken){try{doc.destroy();}catch(e){}throw new Error("cancel");}
+  if(pdfDoc&&pdfDoc!==doc){try{pdfDoc.destroy();}catch(e){}}
+  pdfDoc=doc;
+  const out=[];
+  for(let n=1;n<=doc.numPages;n++){
+    if(token!==loadToken){throw new Error("cancel");}
+    const page=await doc.getPage(n);
+    let text={items:[]};
+    try{text=await page.getTextContent();}catch(e){}
+    const lines=pageLines(text.items||[]);
+    let head=null;
+    const top=lines.slice(0,4);
+    const maxH=top.length?Math.max(...top.map(l=>l.h)):0;
+    head=top.find(l=>l.h>=maxH*0.95)||top[0]||lines[0]||null;
+    out.push({
+      t:head?head.text.slice(0,80):L().page(n),
+      lines:lines.filter(l=>l!==head).map(l=>l.text),
+      num:n
+    });
+    page.cleanup?.();
+    if(onProgress)onProgress(n,doc.numPages);
+  }
+  return out;
+}
+
+/* ---------- قراءة PPTX ---------- */
+const MIME={png:"image/png",jpg:"image/jpeg",jpeg:"image/jpeg",gif:"image/gif",bmp:"image/bmp",webp:"image/webp"};
+function resolvePath(baseDir,target){
+  if(!target)return "";
+  if(/^https?:/i.test(target)||target.startsWith("data:"))return "";
+  const parts=target.startsWith("/")?[]:baseDir.split("/").filter(Boolean);
+  target.replace(/^\//,"").split("/").forEach(p=>{
+    if(p==="..")parts.pop();else if(p!=="."&&p)parts.push(p);
+  });
+  return parts.join("/");
+}
+async function readPptx(buf,onProgress,token){
+  const {lib:JSZipLib}=await ensureZip();
+  const zip=await JSZipLib.loadAsync(buf);
+  const names=Object.keys(zip.files);
+  const readXml=async p=>{
+    const raw=await zip.file(p).async("string");
+    const d=new DOMParser().parseFromString(raw,"text/xml");
+    if(d.getElementsByTagName("parsererror").length)throw new Error("xml");
+    return d;
+  };
+  const tags=(el,t)=>Array.from(el.getElementsByTagName(t));
+  const paraText=p=>{
+    const ts=tags(p,"a:t").map(x=>x.textContent);
+    const raw=tags(p,"a:r").length?tags(p,"a:r").map(r=>tags(r,"a:t").map(x=>x.textContent).join("")).join(""):ts.join("");
+    return cleanText(raw);
+  };
+  const slideFiles=names.filter(f=>/^ppt\/slides\/slide\d+\.xml$/.test(f))
+    .map(f=>({f,n:+f.match(/slide(\d+)\.xml$/)[1]}))
+    .sort((a,b)=>a.n-b.n);
+  const imgCache=new Map();
+  let imgBytes=0;
+  const out=[];
+  for(const [k,{f,n}] of slideFiles.entries()){
+    if(token!==loadToken)throw new Error("cancel");
+    const doc=await readXml(f);
+    const root=doc.documentElement;
+    if(root&&root.getAttribute("show")==="0")continue;
+    let title="";const lines=[];
+    tags(doc,"p:sp").forEach(sp=>{
+      const ph=tags(sp,"p:ph")[0];
+      const type=(ph&&ph.getAttribute("type"))||"";
+      const paras=tags(sp,"a:p").map(paraText).filter(Boolean);
+      if(!paras.length)return;
+      if(!title&&/title/i.test(type)){title=paras.join(" — ");return;}
+      lines.push(...paras);
+    });
+    tags(doc,"a:tbl").forEach(tbl=>{
+      tags(tbl,"a:tr").forEach(tr=>{
+        const cells=tags(tr,"a:tc").map(tc=>tags(tc,"a:p").map(paraText).filter(Boolean).join(" ")).filter(Boolean);
+        if(cells.length)lines.push(cells.join(" | "));
+      });
+    });
+    let note="";
+    const relPath=f.replace("slides/","slides/_rels/")+".rels";
+    const img=[];
+    if(zip.file(relPath)){
+      const rels=await readXml(relPath);
+      for(const r of tags(rels,"Relationship")){
+        if(r.getAttribute("TargetMode")==="External")continue;
+        const target=r.getAttribute("Target")||"";
+        const p=resolvePath("ppt/slides",target);
+        if(!p||!zip.file(p))continue;
+        const ext=(p.match(/\.([a-z0-9]+)$/i)||[])[1];
+        const low=ext?ext.toLowerCase():"";
+        if(/notesSlide/.test(r.getAttribute("Type")||"")||/notesSlide/.test(p)){
+          try{
+            const nd=await readXml(p);
+            note=tags(nd,"p:sp").map(sp=>{
+              const ph=tags(sp,"p:ph")[0];
+              if(ph&&/sldNum/.test(ph.getAttribute("type")||""))return "";
+              return tags(sp,"a:p").map(paraText).filter(Boolean).join(" ");
+            }).filter(Boolean).join(" · ");
+          }catch(e){}
+          continue;
+        }
+        if(!MIME[low])continue;
+        if(!imgCache.has(p)){
+          if(imgBytes>MAX_IMG_BYTES)continue;
+          const b64=await zip.file(p).async("base64");
+          imgBytes+=b64.length*0.75;
+          imgCache.set(p,`data:${MIME[low]};base64,${b64}`);
+        }
+        img.push(imgCache.get(p));
+      }
+    }
+    out.push({t:(title||lines.shift()||L().slide(k+1)).slice(0,80),lines,img,note});
+    if(onProgress)onProgress(k+1,slideFiles.length);
+  }
+  return out;
+}
+
+/* ---------- الملف ---------- */
+function buildBranches(pages,name){
+  const size=Math.max(1,Math.ceil(pages.length/MAX_BRANCHES));
+  const b=[];
+  for(let i=0;i<pages.length;i+=size){
+    const g=pages.slice(i,i+size);
+    b.push({t:g[0].t||L().part(b.length+1),pages:g});
+  }
+  return {t:name,b};
+}
+function errText(e){
+  const t=L();
+  if(e&&e.lib)return t.libErr(e.lib);
+  const n=e&&e.name||"";
+  if(/PasswordException/.test(n))return t.pwErr;
+  if(/InvalidPDF/.test(n))return t.pdfErr;
+  if(e&&e.message==="xml")return t.xmlErr;
+  if(e&&e.message==="type")return t.typeErr;
+  if(e&&e.message==="empty")return t.emptyErr;
+  if(e&&e.message==="cancel")return "";
+  return t.genericErr;
+}
+$("file").addEventListener("change",async e=>{
+  const f=e.target.files&&e.target.files[0];
+  e.target.value="";
+  if(!f)return;
+  const token=++loadToken;
+  const isPdf=/\.pdf$/i.test(f.name),isPptx=/\.pptx$/i.test(f.name);
+  setMsg(L().reading);
+  try{
+    if(!isPdf&&!isPptx)throw new Error("type");
+    if(pdfDoc){try{pdfDoc.destroy();}catch(_){}pdfDoc=null;}
+    const buf=await f.arrayBuffer();
+    const prog=(i,n)=>{if(token===loadToken)setMsg(L().prog(i,n));};
+    const pages=isPdf?await readPdf(buf,prog,token):await readPptx(buf,prog,token);
+    if(token!==loadToken)return;
+    if(!pages.length)throw new Error("empty");
+    if(location.search.includes("debug"))window.__dbg={pages};
+    const rawName=f.name.replace(/\.\w+$/,"").replace(/[_\-.]+/g," ").replace(/\s+/g," ").trim();
+    const niceName=rawName.charAt(0).toUpperCase()+rawName.slice(1);
+    state=buildBranches(pages,niceName.slice(0,60));
+    userZoomed=false;render();fit();
+    const scanned=pages.every(p=>!p.lines.length&&!(p.img&&p.img.length));
+    loaded=true;
+    setMsg(scanned?L().scanned:L().done(pages.length,state.b.length));
+  }catch(err){
+    if(err&&err.message==="cancel")return;
+    if(location.search.includes("debug"))console.error(err&&err.stack||err);
+    setMsg(errText(err),true);
+  }
+});
+
+/* ---------- حفظ صورة ---------- */
+async function savePng(){
+  if(rendering)return;
+  rendering=true;
+  const st=STYLES[S],m=$("map"),old=m.style.transform,btn=$("btnPng");
+  btn.disabled=true;setMsg(L().saving);
+  try{
+    const {lib:h2c}=await ensureH2C();
+    if(document.fonts&&document.fonts.ready)await document.fonts.ready;
+    m.style.transform="none";
+    const w=m.offsetWidth||1100,h=m.offsetHeight||640;
+    let scale=2;
+    const MAXPX=16000000;
+    if(w*h*scale*scale>MAXPX)scale=Math.max(1,Math.sqrt(MAXPX/(w*h)));
+    const canvas=await h2c(m,{scale,backgroundColor:st.png,useCORS:true,logging:false,width:w,height:h,windowWidth:w,windowHeight:h});
+    const name="mindmap-"+st.id+".png";
+    await new Promise(res=>{
+      const done=u=>{const a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();res();};
+      if(canvas.toBlob){
+        canvas.toBlob(b=>{
+          if(!b)return done(canvas.toDataURL("image/png"));
+          const u=URL.createObjectURL(b);done(u);setTimeout(()=>URL.revokeObjectURL(u),4000);
+        },"image/png");
+      }else done(canvas.toDataURL("image/png"));
+    });
+    setMsg(L().saved(name));
+  }catch(e){
+    setMsg(e&&e.lib?L().libErr(e.lib):L().saveErr,true);
+  }finally{
+    m.style.transform=old;applyZoom();btn.disabled=false;rendering=false;
+  }
+}
+
+/* ---------- الأحداث ---------- */
+$("map").addEventListener("click",e=>{
+  const n=e.target.closest(".node");if(!n)return;
+  if(n.dataset.i==="all")openShow(0,true);else openShow(+n.dataset.i);
+});
+$("map").addEventListener("keydown",e=>{
+  if(e.key==="Enter"||e.key===" "){const n=e.target.closest(".node");if(n){e.preventDefault();n.click();}}
+});
+document.addEventListener("keydown",e=>{
+  const open=$("show").classList.contains("open");
+  if(!open){
+    if(e.key==="+"||e.key==="="){zoom(1.2);}
+    if(e.key==="-"){zoom(1/1.2);}
+    if(e.key==="0"){userZoomed=false;fit();}
+    return;
+  }
+  if(e.key==="Escape"){closeShow();}
+  else if(e.key==="ArrowLeft"){e.preventDefault();go(1);}
+  else if(e.key==="ArrowRight"){e.preventDefault();go(-1);}
+  else if(e.key==="Home"){e.preventDefault();idx=0;draw();}
+  else if(e.key==="End"){e.preventDefault();idx=slides.length-1;draw();}
+});
+let sx=0;
+$("slide").addEventListener("touchstart",e=>{sx=e.touches[0].clientX;},{passive:true});
+$("slide").addEventListener("touchend",e=>{
+  const d=e.changedTouches[0].clientX-sx;
+  if(Math.abs(d)>60)go(d<0?1:-1);
+},{passive:true});
+
+$("btnShow").addEventListener("click",()=>openShow(0,true));
+$("btnIn").addEventListener("click",()=>zoom(1.2));
+$("btnOut").addEventListener("click",()=>zoom(1/1.2));
+$("btnFit").addEventListener("click",()=>{userZoomed=false;fit();});
+$("btnPng").addEventListener("click",savePng);
+$("prev").addEventListener("click",()=>go(-1));
+$("next").addEventListener("click",()=>go(1));
+$("orig").addEventListener("click",original);
+$("full").addEventListener("click",full);
+$("close").addEventListener("click",closeShow);
+
+/* ---------- اللغة ---------- */
+function applyLang(){
+  const t=L();
+  document.documentElement.lang=t.code;
+  document.documentElement.dir=t.dir;
+  document.title=t.title;
+  $("brand").textContent=t.brand;
+  const up=$("uplabel");
+  if(up.firstChild&&up.firstChild.nodeType===3)up.firstChild.nodeValue=t.upload;
+  $("btnShow").textContent=t.show;
+  $("btnFit").textContent=t.fit;
+  $("btnPng").textContent=t.save;
+  $("btnIn").setAttribute("aria-label",t.zin);
+  $("btnOut").setAttribute("aria-label",t.zout);
+  $("btnLang").textContent=t.lang;
+  $("styles").setAttribute("aria-label",t.stylesLabel);
+  $("show").setAttribute("aria-label",t.dialogLabel);
+  $("prev").textContent=t.prev;$("next").textContent=t.next;
+  $("orig").textContent=t.orig;$("full").textContent=t.full;$("close").textContent=t.close;
+  Array.from($("styles").children).forEach((b,i)=>{b.textContent=isRTL()?STYLES[i].nameAr:STYLES[i].nameEn;});
+  if(!loaded)setMsg(t.msg0);
+  render();fit();
+}
+$("btnLang").addEventListener("click",()=>{
+  LANG=LANG==="ar"?"en":"ar";
+  try{localStorage.setItem("khrayet.lang",LANG);}catch(e){}
+  applyLang();
+});
+
+/* ---------- الستايلات ---------- */
+STYLES.forEach((s,i)=>{
+  const b=document.createElement("button");
+  b.type="button";b.textContent=s.name;b.dataset.i=i;
+  b.addEventListener("click",()=>{
+    S=i;
+    Array.from($("styles").children).forEach((x,j)=>{x.classList.toggle("on",j===i);x.setAttribute("aria-pressed",j===i?"true":"false");});
+    render();
+    try{localStorage.setItem("khrayet.style",String(i));}catch(e){}
+  });
+  $("styles").appendChild(b);
+});
+let start=S;
+try{const v=parseInt(localStorage.getItem("khrayet.style"),10);if(v>=0&&v<STYLES.length)start=v;}catch(e){}
+if(window.__PL_LANG&&I18N[window.__PL_LANG]){LANG=window.__PL_LANG;}else{try{const lg=localStorage.getItem("khrayet.lang");if(lg&&I18N[lg])LANG=lg;}catch(e){}}
+S=start;
+$("styles").children[S].classList.add("on");
+$("styles").children[S].setAttribute("aria-pressed","true");
+applyLang();
+</script>
+<footer class="foot-main"><div class="wrap"><div><b><a href="/ar/">بيك لابس</a></b><br>أدوات مجانية تعمل داخل متصفحك. أغلبها بيعالج ملفاتك على جهازك، وأي أداة بتبعت حاجة لخدمة خارجية بتقول ده على صفحتها.</div><div><span class="pl-foot-count"></span><a href="/ar/about/">عن بيك لابس</a> &middot; <a href="/ar/contact/">اتصل بنا</a> &middot; <a href="/ar/terms/">الشروط</a> &middot; <a href="/ar/licenses/">التراخيص</a> &middot; <a href="/ar/privacy/">الخصوصية</a> &middot; <a href="/ar/app/">التطبيق</a><br><a href="https://play.google.com/store/apps/details?id=tech.piclabs.app" target="_blank" rel="noopener">التطبيق على Google Play</a></div><div class="contact">تطوير البرمجيات: د. محمد كمال<br><a href="mailto:hello@piclabs.app">hello@piclabs.app</a></div></div></footer><script src="/share.js?v=2026-12-30k372"></script></body>
+</html>

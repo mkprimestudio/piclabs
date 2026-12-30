@@ -13,7 +13,7 @@ let arKitLoaded=null,arBytesCache=null;
 window.ensureArFont=async(outDoc)=>{
  if(!arKitLoaded){await loadJS("https://cdn.jsdelivr.net/npm/@pdf-lib/fontkit@1.1.1/dist/fontkit.umd.min.js","fontkit");arKitLoaded=window.fontkit}
  try{outDoc.registerFontkit(arKitLoaded)}catch(_){}
- if(!arBytesCache)arBytesCache=await (await fetch("fonts/NotoNaskhArabic-Regular.ttf")).arrayBuffer();
+ if(!arBytesCache)arBytesCache=await (await fetch("/fonts/NotoNaskhArabic-Regular.ttf")).arrayBuffer();
  return await outDoc.embedFont(arBytesCache,{subset:false});
 };
 })();

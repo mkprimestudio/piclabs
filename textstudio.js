@@ -35,9 +35,9 @@ const face=async(id,weight)=>{
 let kitP=null;
 const loadScript=(src,name)=>new Promise((ok,no)=>{
  if(window[name])return ok(window[name]);
- const s=document.createElement("script");s.src=src;s.onload=()=>ok(window[name]);s.onerror=()=>no(Error(T("A font library could not load. Check your connection.","مكتبة الخطوط ما اتحملتش. اتأكد من الاتصال.")));document.head.append(s);
+ const s=document.createElement("script");s.src=src;s.onload=()=>ok(window[name]);s.onerror=()=>{const m=T("Part of this tool could not load ("+name+"). Check your connection and reload the page.","جزء من الأداة ما اتحملش ("+name+"). اتأكد من الاتصال وأعد تحميل الصفحة.");const st=document.querySelector("#stage");if(st&&!st.querySelector(".ts-loadfail")){const p=document.createElement("p");p.className="ts-loadfail";p.style.cssText="margin:14px 0;padding:12px 14px;border-radius:12px;background:#fff3cd;color:#7a5b00;font-weight:600";p.textContent=m;st.prepend(p);}no(Error(m));};document.head.append(s);
 });
-const getKit=()=>kitP||(kitP=loadScript("https://cdn.jsdelivr.net/npm/@pdf-lib/fontkit@1.1.1/dist/fontkit.umd.min.js","fontkit").then(()=>window.fontkit));
+const getKit=()=>kitP||(kitP=loadScript("/vendor/fontkit/fontkit.umd.min.js","fontkit").catch(()=>loadScript("https://cdn.jsdelivr.net/npm/@pdf-lib/fontkit@1.1.1/dist/fontkit.umd.min.js","fontkit")).then(()=>window.fontkit));
 const pdfFont=async(doc,id,weight)=>{
  const f=fontOf(id),w=(weight==="bold"&&f.bold)?"bold":"regular",key=f.id+"-"+w;
  doc.__plf=doc.__plf||{};
@@ -217,11 +217,11 @@ const pdfArabicImage=async(doc,L,it,pageW,pageH,text,S)=>{
 const hexRgb=(L,c)=>{const h=String(c||"#000000").replace("#","");const f=h.length===3?h.split("").map(x=>x+x).join(""):h;return L.rgb((parseInt(f.substr(0,2),16)||0)/255,(parseInt(f.substr(2,2),16)||0)/255,(parseInt(f.substr(4,2),16)||0)/255)};
 
 /* ---------- library loaders ---------- */
-const LIB=()=>loadScript("https://cdn.jsdelivr.net/npm/@cantoo/pdf-lib@2.2.1/dist/pdf-lib.min.js","PDFLib").then(()=>PDFLib);
+const LIB=()=>loadScript("/vendor/pdflib/pdf-lib.min.js","PDFLib").catch(()=>loadScript("https://cdn.jsdelivr.net/npm/@cantoo/pdf-lib@2.2.1/dist/pdf-lib.min.js","PDFLib")).then(()=>PDFLib);
 const JS=async()=>{
- await loadScript("https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js","pdfjsLib");
+ await loadScript("/vendor/pdfjs/pdf.min.js","pdfjsLib");
  if(!pdfjsLib.GlobalWorkerOptions.workerSrc.startsWith("blob")){
-  const w=await(await fetch("https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js")).text();
+  const w=await(await fetch("/vendor/pdfjs/pdf.worker.min.js")).text();
   pdfjsLib.GlobalWorkerOptions.workerSrc=URL.createObjectURL(new Blob([w],{type:"text/javascript"}));
  }
  return pdfjsLib;

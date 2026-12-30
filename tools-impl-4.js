@@ -12,7 +12,7 @@ const sq=(bm,w)=>{const m=Math.min(bm.width,bm.height),c=cv(w||m,w||m);c.getCont
 Object.assign(I,{
 "threshold-image":px([N("t","Cutoff (0-255)",128)],each((d,i,v)=>{d[i]=d[i+1]=d[i+2]=lm(d,i)>v.t?255:0})),
 "posterize-image":px([N("n","Levels per channel",4)],each((d,i,v)=>{for(let c=0;c<3;c++)d[i+c]=Math.round(d[i+c]/255*(v.n-1))/(v.n-1)*255})),
-"duotone-generator":px([S("a","Shadows","#1b1464"),S("b","Highlights","#ffb400")],each((d,i,v)=>{const t=lm(d,i)/255,A=hx(v.a),B=hx(v.b);for(let c=0;c<3;c++)d[i+c]=A[c]+(B[c]-A[c])*t})),
+"duotone-generator":px([S("a","Shadows","#14243a"),S("b","Highlights","#f7c873")],(d,w,h,v)=>{const A=hx(v.a),B=hx(v.b),L=new Float32Array(256);for(let i=0;i<256;i++){const t=i/255;L[i]=t*t*(3-2*t)}for(let i=0;i<d.length;i+=4){const t=L[Math.round(lm(d,i))];for(let c=0;c<3;c++)d[i+c]=A[c]+(B[c]-A[c])*t}}),
 "colorize-image":px([S("a","Tint","#ff3d81"),N("m","Strength %",60)],each((d,i,v)=>{const t=lm(d,i)/255,A=hx(v.a);for(let c=0;c<3;c++)d[i+c]=d[i+c]*(1-v.m/100)+A[c]*t*2*v.m/100})),
 "hue-shift":px([N("a","Degrees",90)],each((d,i,v)=>{const r=v.a*Math.PI/180,C=Math.cos(r),s=Math.sin(r),[R,G,B]=[d[i],d[i+1],d[i+2]];d[i]=R*(.213+C*.787-s*.213)+G*(.715-C*.715-s*.715)+B*(.072-C*.072+s*.928);d[i+1]=R*(.213-C*.213+s*.143)+G*(.715+C*.285+s*.14)+B*(.072-C*.072-s*.283);d[i+2]=R*(.213-C*.213-s*.787)+G*(.715-C*.715+s*.715)+B*(.072+C*.928+s*.072)})),
 "gamma-correction":px([N("g","Gamma (1 = none)",1.4)],each((d,i,v)=>{for(let c=0;c<3;c++)d[i+c]=255*(d[i+c]/255)**(1/v.g)})),

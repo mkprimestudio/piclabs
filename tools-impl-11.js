@@ -20,7 +20,7 @@ const clone=(buf)=>{const ctx=AC();const out=ctx.createBuffer(buf.numberOfChanne
 /* ---------- shared audio UI ---------- */
 const audioTool=(el,cfg)=>{stage(el,`<label>Audio file<input type="file" id="f" accept="audio/*,video/*"></label><div class="grid" id="opts"></div><button id="go">${cfg.action||"Process"}</button><div id="pv" style="margin-top:12px"></div><div class="outs" id="out"></div><dl id="res"></dl><p class="msg" id="msg" style="color:var(--mute)"></p>`);
  const box=$("#opts",el);if(cfg.fields&&cfg.fields.length)window.H.mk(box,cfg.fields);
- const run=async()=>{const f=$("#f",el).files[0];if(!f)return;const msg=$("#msg",el);msg.textContent="Reading the audio…";
+ const run=async()=>{const f=$("#f",el).files[0];if(!f)return;const msg=$("#msg",el);msg.textContent=PLTXT("Reading the audio…");
   try{const buf=await decodeFile(f);const v=cfg.fields?window.H.vals(box,cfg.fields):{};const out=await cfg.run(buf,v,f);msg.textContent="";
    if(out&&out.buffer){const blob=toWav(out.buffer,out.bit||16);$("#out",el).innerHTML="";link($("#out",el),{name:out.name||"output.wav",bytes:blob});
     rows($("#res",el),[["Duration",fmt(Math.round(out.buffer.duration*100)/100)+" s"],["Sample rate",out.buffer.sampleRate+" Hz"],["Channels",out.buffer.numberOfChannels],["File",kb(blob.size)],...(out.rows||[])])}
@@ -88,7 +88,7 @@ I["audio-converter"]=el=>audioTool(el,{action:"Convert to WAV",fields:[{k:"b",l:
 const render=(dur,sr,build)=>{const ctx=new OfflineAudioContext(2,Math.ceil(dur*sr),sr);build(ctx);return ctx.startRendering()};
 const genTool=(el,cfg)=>{stage(el,`<div class="grid" id="opts"></div><button id="go">${cfg.action||"Generate"}</button><div id="pv" style="margin-top:12px"></div><div class="outs" id="out"></div><dl id="res"></dl><p class="msg" id="msg" style="color:var(--mute)"></p>`);
  const box=$("#opts",el);window.H.mk(box,cfg.fields);
- const run=async()=>{try{$("#msg",el).textContent="Rendering…";const v=window.H.vals(box,cfg.fields);const buf=await cfg.run(v);$("#msg",el).textContent="";
+ const run=async()=>{try{$("#msg",el).textContent=PLTXT("Rendering…");const v=window.H.vals(box,cfg.fields);const buf=await cfg.run(v);$("#msg",el).textContent="";
   const blob=toWav(buf);$("#out",el).innerHTML="";link($("#out",el),{name:(cfg.file||"tone")+".wav",bytes:blob});
   drawWave(buf,$("#pv",el));rows($("#res",el),[["Duration",fmt(Math.round(buf.duration*100)/100)+" s"],["Sample rate",buf.sampleRate+" Hz"],["File",kb(blob.size)],...(cfg.rows?cfg.rows(v):[])])}catch(e){$("#msg",el).textContent=PLE(e)}};
  box.oninput=box.onchange=run;$("#go",el).onclick=run;run()};
@@ -113,7 +113,7 @@ I["noise-generator"]=el=>genTool(el,{action:"Generate noise",file:"noise",fields
   const src=ctx.createBufferSource();src.buffer=buf;src.connect(ctx.destination);src.start()})},rows:v=>[["Colour",v.c]]});
 /* ---------- analysis ---------- */
 I["audio-inspector"]=el=>{stage(el,`<label>Audio file<input type="file" id="f" accept="audio/*,video/*"></label><div id="pv" style="margin-top:12px"></div><dl id="res"></dl><p class="msg" id="msg" style="color:var(--mute)"></p>`);
- $("#f",el).onchange=async()=>{try{const f=$("#f",el).files[0];if(!f)return;$("#msg",el).textContent="Analysing…";const buf=await decodeFile(f);
+ $("#f",el).onchange=async()=>{try{const f=$("#f",el).files[0];if(!f)return;$("#msg",el).textContent=PLTXT("Analysing…");const buf=await decodeFile(f);
   let peak=0,sum=0;for(let c=0;c<buf.numberOfChannels;c++){const d=buf.getChannelData(c);for(let i=0;i<d.length;i++){const v=Math.abs(d[i]);if(v>peak)peak=v;sum+=d[i]*d[i]}}
   const rms=Math.sqrt(sum/(buf.length*buf.numberOfChannels));
   $("#msg",el).textContent="";drawWave(buf,$("#pv",el));
@@ -158,7 +158,7 @@ const record=async(file,opts)=>{const v=await openVideo(file);const{W,H,draw,aud
 const videoTool=(el,cfg)=>{stage(el,`<label>Video file<input type="file" id="f" accept="video/*"></label><div class="grid" id="opts"></div><button id="go">${cfg.action||"Process"}</button><div id="pv" style="margin-top:12px"></div><div class="outs" id="out"></div><dl id="res"></dl><p class="msg" id="msg" style="color:var(--mute)">Re-encoded in your browser in real time — keep this tab open until it finishes.</p>`);
  const box=$("#opts",el);window.H.mk(box,cfg.fields||[]);
  const run=async()=>{try{const f=$("#f",el).files[0];if(!f)throw Error("Choose a video first.");const v=window.H.vals(box,cfg.fields||[]);
-  $("#msg",el).textContent="Re-encoding… keep this tab open.";const blob=await cfg.run(f,v,node=>{try{if(!node)return;node.style.maxWidth="100%";node.style.borderRadius="8px";$("#pv",el).innerHTML="";$("#pv",el).append(node)}catch(e){}});
+  $("#msg",el).textContent=PLTXT("Re-encoding… keep this tab open.");const blob=await cfg.run(f,v,node=>{try{if(!node)return;node.style.maxWidth="100%";node.style.borderRadius="8px";$("#pv",el).innerHTML="";$("#pv",el).append(node)}catch(e){}});
   $("#msg",el).textContent="";$("#out",el).innerHTML="";link($("#out",el),{name:cfg.file||"output.webm",bytes:blob});
   rows($("#res",el),[["Output",kb(blob.size)],["Type",blob.type||"video/webm"],...(cfg.rows?cfg.rows(v):[])])}catch(e){$("#msg",el).textContent=PLE(e)}};
  $("#go",el).onclick=run;if(cfg.fields)box.oninput=box.onchange=run};
@@ -199,11 +199,102 @@ I["video-crop"]=el=>videoTool(el,{action:"Crop",file:"cropped.webm",fields:[{k:"
 I["video-rotate"]=el=>videoTool(el,{action:"Rotate / flip",file:"rotated.webm",fields:[{k:"r",l:"Rotate",v:"90",o:["90","180","270"]},{k:"f",l:"Flip",v:"none",o:["none","horizontal","vertical"]}],run:async(f,v)=>{const vd=await openVideo(f);const r=+v.r||0;const W=r%180?vd.videoHeight:vd.videoWidth,H=r%180?vd.videoWidth:vd.videoHeight;
  return record(f,{W,H,draw:(x,vid,w,h)=>{x.save();x.translate(w/2,h/2);x.rotate(r*Math.PI/180);x.scale(v.f=="horizontal"?-1:1,v.f=="vertical"?-1:1);x.drawImage(vid,-w/2,-h/2,r%180?h:w,r%180?w:h);x.restore()}})},rows:v=>[["Rotate",v.r+"°"],["Flip",v.f]]});
 I["mute-video"]=el=>videoTool(el,{action:"Remove audio",file:"muted.webm",fields:[],run:async(f)=>{const vd=await openVideo(f);return record(f,{W:vd.videoWidth,H:vd.videoHeight,audio:false,draw:(x,vid,W,H)=>x.drawImage(vid,0,0,W,H)})},rows:()=>[["Audio","removed"]]});
-I["video-converter"]=el=>videoTool(el,{action:"Convert",file:"converted.webm",fields:[{k:"t",l:"Target",v:"webm",o:["webm","mp4"]},N("w","Max width (px)",0)],run:async(f,v)=>{const vd=await openVideo(f);
- const W=v.w?Math.min(+v.w,vd.videoWidth):vd.videoWidth,H=Math.round(vd.videoHeight*W/vd.videoWidth);
- const blob=await record(f,{W,H,draw:(x,vid,w,h)=>x.drawImage(vid,0,0,w,h)});
- if(v.t=="mp4"&&!/mp4/.test(blob.type))throw Error("This browser can only encode WebM. Try Chrome for MP4.");
- return blob},rows:v=>[["Target",v.t]]});
+/* ---------- video converter: real transcode with mediabunny (audio kept, nothing uploaded) ---------- */
+let _mbl=null;
+const loadMB=()=>_mbl||(_mbl=import((window.PLROOT||"")+"/vendor/mediabunny/mediabunny.min.js?v="+((window.PLSET&&window.PLSET.build)||"1")));
+const VFMT={mp4:{x:"mp4",t:"video/mp4"},webm:{x:"webm",t:"video/webm"},m4a:{x:"m4a",t:"audio/mp4"},mp3:{x:"mp3",t:"audio/mpeg"},wav:{x:"wav",t:"audio/wav"}};
+const aOnly=f=>f==="m4a"||f==="mp3"||f==="wav";
+const clk=t=>{t=Math.max(0,t||0);const m=Math.floor(t/60),s=t-m*60;return m+":"+(s<10?"0":"")+s.toFixed(1)};
+const savePct=(a,b)=>b>0?Math.round((1-a/b)*100):0;
+I["video-converter"]=el=>{
+ const nocodec=typeof window.VideoEncoder==="undefined";
+ stage(el,`<label class="drop" id="drop">${PLT("Drop a video here, or choose a file","اسحب فيديو هنا، أو اختار ملف")}<input type="file" id="f" accept="video/*,.mkv,.mov,.mp4,.webm,.m4v"></label>
+ <p class="msg" id="info" style="color:var(--mute)"></p>
+ <video id="pv" controls playsinline preload="metadata" style="display:none;max-width:100%;border-radius:10px;margin:10px 0"></video>
+ <div class="grid">
+ <label>${PLT("Output","الناتج")}<select id="fmt"><option value="mp4">MP4 (H.264)</option><option value="webm">WebM</option><option value="m4a">${PLT("Audio only","صوت بس")} · M4A</option><option value="wav">${PLT("Audio only","صوت بس")} · WAV</option><option value="mp3" data-need="mp3" style="display:none">${PLT("Audio only","صوت بس")} · MP3</option></select></label>
+ <label>${PLT("Quality","الجودة")}<select id="q"><option value="high">${PLT("High","عالي")}</option><option value="medium" selected>${PLT("Balanced","متوازن")}</option><option value="low">${PLT("Small file","ملف صغير")}</option></select></label>
+ <label>${PLT("Size","المقاس")}<select id="sz"><option value="1">100%</option><option value="0.75">75%</option><option value="0.5">50%</option><option value="0.25">25%</option></select></label>
+ <label>${PLT("Start","البداية")} <b id="sv">0:00.0</b><input id="s" type="range" min="0" max="0" step="0.1" value="0"></label>
+ <label>${PLT("End","النهاية")} <b id="ev">0:00.0</b><input id="e" type="range" min="0" max="0" step="0.1" value="0"></label>
+ <label style="display:flex;align-items:center;gap:8px;flex-direction:row"><input type="checkbox" id="mu"> ${PLT("Remove audio","شيل الصوت")}</label>
+ </div>
+ <p class="msg" id="hint" style="color:var(--mute)"></p>
+ <button id="go"${nocodec?" disabled":""}>${PLT("Convert","حوّل")}</button>
+ <div id="pw" style="display:none;margin:12px 0"><div style="height:8px;background:#e3e0d9;border-radius:99px;overflow:hidden"><div id="bar" style="height:100%;width:0;background:#2b4eff;transition:width .15s"></div></div><p class="msg" id="pct" style="color:var(--mute)"></p></div>
+ <div class="outs" id="out"></div><dl id="res"></dl>
+ <p class="msg" id="msg" style="color:var(--mute)"></p>`);
+ const $i=s=>$("#"+s,el),msg=$i("msg");
+ if(nocodec){msg.textContent=PLT("This browser has no WebCodecs, so it cannot convert video. Open this page in Chrome, Edge or a recent Safari.","المتصفح ده مفيهوش WebCodecs، فمش قادر يحوّل فيديو. افتح الصفحة دي في كروم أو إيدج أو سفاري حديث.");return}
+ let file=null,dur=0,vw=0,vh=0,hasA=false,base="video",caps={aac:false,avc:false,vp:false,mp3:false};
+ const setRange=d=>{const s=$i("s"),e=$i("e");s.max=d;e.max=d;s.value=0;e.value=d;$i("sv").textContent=clk(0);$i("ev").textContent=clk(d)};
+ const syncT=()=>{$i("sv").textContent=clk(+$i("s").value);$i("ev").textContent=clk(+$i("e").value);if(+$i("s").value>+$i("e").value-0.1)$i("s").value=Math.max(0,+$i("e").value-0.1)};
+ $i("s").oninput=$i("e").oninput=syncT;
+ const load=async f=>{try{
+  file=f;base=(f.name||"video").replace(/\.[^.]+$/,"");msg.textContent="";$i("out").innerHTML="";$i("res").innerHTML="";$i("info").textContent=PLT("Reading the file…","بيقرا الملف…");
+  const m=await loadMB();
+  const input=new m.Input({source:new m.BlobSource(f),formats:m.ALL_FORMATS});
+  dur=await input.computeDuration();
+  const vt=await input.getPrimaryVideoTrack();
+  const at=await input.getPrimaryAudioTrack();
+  hasA=!!at;vw=vt?await vt.getDisplayWidth():0;vh=vt?await vt.getDisplayHeight():0;
+  setRange(dur);
+  const pv=$i("pv");if(pv.src)URL.revokeObjectURL(pv.src);pv.src=URL.createObjectURL(f);pv.style.display="block";
+  $i("info").textContent=[f.name,kb(f.size),clk(dur),vw?vw+"×"+vh:"",hasA?PLT("with audio","بصوت"):PLT("no audio","من غير صوت")].filter(Boolean).join(" · ");
+  const avc=vw?await m.canEncodeVideo("avc",{width:Math.min(vw,1920),height:Math.min(vh,1080)}).catch(()=>false):false;
+  const wv=(vw?(await m.canEncodeVideo("vp9").catch(()=>false))||(await m.canEncodeVideo("vp8").catch(()=>false)):false);
+  const aac=await m.canEncodeAudio("aac").catch(()=>false);
+  const mp3=await m.canEncodeAudio("mp3").catch(()=>false);
+  caps={aac:aac,avc:avc,vp:wv,mp3:mp3};
+  const opts={mp4:avc,webm:wv,m4a:aac,wav:true,mp3:mp3};
+  [...$i("fmt").options].forEach(o=>{const ok=opts[o.value]&&(vw||aOnly(o.value));o.style.display=ok?"":"none";o.disabled=!ok});
+  $i("fmt").options[0].textContent=hasA&&!aac?"MP4 (H.264 + Opus)":"MP4 (H.264)";
+  $i("fmt").options[1].textContent="WebM"+(hasA?" (VP9 + Opus)":" (VP9)");
+  hint();
+  const f0=$i("fmt"),first=[...f0.options].find(o=>!o.disabled);if(f0.selectedOptions[0]&&f0.selectedOptions[0].disabled&&first)f0.value=first.value;
+  if(!vw){$i("mu").checked=false;$i("mu").disabled=true;$i("sz").disabled=true}
+  if(![...f0.options].some(o=>!o.disabled))msg.textContent=PLT("This browser can encode none of these formats for that file.","المتصفح ده مش قادر يرمّز أي صيغة من دي للملف ده.");
+ }catch(e){msg.textContent=PLE(e)}};
+ $i("f").onchange=()=>{const f=$i("f").files[0];if(f)load(f)};
+ const lab=$i("drop");
+ ["dragenter","dragover"].forEach(t=>lab.addEventListener(t,e=>{e.preventDefault();lab.style.borderColor="#2b4eff"}));
+ ["dragleave","drop"].forEach(t=>lab.addEventListener(t,e=>{e.preventDefault();lab.style.borderColor=""}));
+ lab.addEventListener("drop",e=>{const f=e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files[0];if(f)load(f)});
+ const hint=()=>{const f=$i("fmt").value,h=$i("hint");if(!h)return;
+  h.textContent=(f==="mp4"&&hasA&&!caps.aac)?PLT("Your browser cannot encode AAC, so this MP4 keeps its audio as Opus: it plays in Chrome and on Android, but not on iPhone. Pick WebM, or tick Remove audio.","متصفحك مش بيعرف يرمّز AAC، فالملف ده هيبقى فيه صوت Opus: بيشتغل في كروم وأندرويد، ومش بيشتغل على آيفون. اختار WebM أو علّم على شيل الصوت."):""};
+ $i("fmt").onchange=hint;
+ $i("go").onclick=async()=>{try{
+  if(!file)throw Error(PLT("Choose a video first.","اختار فيديو الأول."));
+  const fmt=$i("fmt").value,q=$i("q").value,scale=+$i("sz").value,mute=$i("mu").checked;
+  const st=Math.max(0,Math.min(+$i("s").value,Math.max(0,dur-0.2))),en=Math.min(dur,Math.max(st+0.1,+$i("e").value));
+  msg.textContent="";$i("out").innerHTML="";$i("res").innerHTML="";$i("go").disabled=true;
+  $i("pw").style.display="block";$i("bar").style.width="0%";$i("pct").textContent=PLT("Starting… keep this tab open.","بيبدأ… سيب التاب مفتوح.");
+  const t0=performance.now(),m=await loadMB();
+  const input=new m.Input({source:new m.BlobSource(file),formats:m.ALL_FORMATS});
+  const format=fmt==="mp4"?new m.Mp4OutputFormat():fmt==="webm"?new m.WebMOutputFormat():fmt==="m4a"?new m.Mp4OutputFormat():fmt==="mp3"?new m.Mp3OutputFormat():new m.WavOutputFormat();
+  const output=new m.Output({format,target:new m.BufferTarget()});
+  const video=(aOnly(fmt)||!vw)?{discard:true}:{width:Math.max(2,Math.round(vw*scale/2)*2),quality:new m.Quality(q),fit:"contain"};
+  const audio=(mute||!hasA)?{discard:true}:{quality:new m.Quality(q)};
+  const conv=await m.Conversion.init({input,output,video,audio,trim:{start:st,end:en}});
+  if(!conv.isValid)throw Error(PLT("This browser cannot encode that combination. Try WebM, or a smaller size.","المتصفح مش قادر يرمّز التركيبة دي. جرّب WebM أو مقاس أصغر."));
+  conv.onProgress=p=>{$i("bar").style.width=Math.round(p*100)+"%";$i("pct").textContent=Math.round(p*100)+"%"};
+  await conv.execute();
+  const blob=new Blob([output.target.buffer],{type:VFMT[fmt].t});
+  const secs=((performance.now()-t0)/1000);
+  const outW=aOnly(fmt)?0:Math.max(2,Math.round(vw*scale/2)*2);
+  $i("out").innerHTML="";link($i("out"),{name:base+"."+VFMT[fmt].x,bytes:blob});
+  rows($i("res"),[
+   [PLT("Before","قبل"),kb(file.size)],
+   [PLT("After","بعد"),kb(blob.size)+(savePct(blob.size,file.size)>0?" ("+savePct(blob.size,file.size)+"% "+PLT("smaller","أصغر")+")":"")],
+   [PLT("Time taken","الوقت"),secs<1?"<1 s":secs.toFixed(1)+" s"],
+   [PLT("Length","الطول"),clk(en-st)],
+   ...(outW?[[PLT("Resolution","المقاس"),outW+"×"+Math.round(vh*scale/2)*2]]:[]),
+   [PLT("Format","الصيغة"),fmt.toUpperCase()+" · "+(fmt==="wav"?"PCM":fmt==="webm"?"VP9"+(hasA&&!mute?" + Opus":""):"H.264"+(hasA&&!mute?(caps.aac?" + AAC":" + Opus"):""))+(mute||!hasA?" · "+PLT("no audio","من غير صوت"):"")]
+  ]);
+  $i("pct").textContent=PLT("Done.","خلص.");
+ }catch(e){msg.textContent=PLE(e);$i("pct").textContent=""}
+ finally{$i("go").disabled=false;setTimeout(()=>{$i("pw").style.display="none"},1200)}
+ }};
 I["extract-audio"]=el=>{stage(el,`<label>Video file<input type="file" id="f" accept="video/*,audio/*"></label><div class="grid"><label>Start (seconds)<input id="s" type="number" value="0"></label><label>End (0 = to the end)<input id="e" type="number" value="0"></label><label>Fade in (s)<input id="fi" type="number" step="0.1" value="0"></label></div><button id="go">Extract audio</button><div id="pv" style="margin-top:12px"></div><div class="outs" id="out"></div><dl id="res"></dl>`);
  $("#go",el).onclick=async()=>{try{const f=$("#f",el).files[0];if(!f)throw Error("Choose a video first.");const buf=await decodeFile(f);
   const s=+$("#s",el).value||0,e=+$("#e",el).value||buf.duration;let out=slice(buf,s,Math.min(e,buf.duration));
@@ -235,11 +326,11 @@ const recorder=(el,cfg)=>{stage(el,`<div class="grid"><label>${cfg.source}</labe
   const tracks=audioOnly?stream.getAudioTracks():stream.getTracks();const st=new MediaStream(tracks);
   const mime=(audioOnly?["audio/webm;codecs=opus","audio/webm"]:["video/webm;codecs=vp9,opus","video/webm"]).find(m=>MediaRecorder.isTypeSupported(m))||"";
   rec=new MediaRecorder(st,{mimeType:mime||undefined});chunks=[];rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};rec.start(500);t0=Date.now();
-  $("#msg",el).textContent="Recording… press Stop when you are done.";
+  $("#msg",el).textContent=PLTXT("Recording… press Stop when you are done.");
   $("#pv",el).innerHTML="";const v=document.createElement("video");v.muted=true;v.autoplay=true;v.playsInline=true;v.srcObject=st;v.style.maxWidth="100%";$("#pv",el).append(v)}catch(e){$("#msg",el).textContent=PLE(e)}};
- $("#go",el).onclick=()=>{if(!rec)return $("#msg",el).textContent="Press Start first.";const mime=rec.mimeType||"video/webm";
+ $("#go",el).onclick=()=>{if(!rec)return $("#msg",el).textContent=PLTXT("Press Start first.");const mime=rec.mimeType||"video/webm";
   rec.onstop=()=>{const blob=new Blob(chunks,{type:mime});const ext=mime.includes("audio")?"webm":"webm";$("#out",el).innerHTML="";link($("#out",el),{name:(cfg.name||"recording")+"."+ext,bytes:blob});
-   $("#msg",el).textContent="Saved.";rows($("#res",el),[["Length",fmt(Math.round((Date.now()-t0)/1000*10)/10)+" s"],["File",kb(blob.size)]]);stream.getTracks().forEach(t=>t.stop())};
+   $("#msg",el).textContent=PLTXT("Saved.");rows($("#res",el),[["Length",fmt(Math.round((Date.now()-t0)/1000*10)/10)+" s"],["File",kb(blob.size)]]);stream.getTracks().forEach(t=>t.stop())};
   rec.stop()}};
 I["voice-recorder"]=el=>recorder(el,{source:"Microphone",name:"voice-recording",getStream:()=>navigator.mediaDevices.getUserMedia({audio:true})});
 I["webcam-recorder"]=el=>recorder(el,{source:"Camera and microphone",name:"webcam-recording",getStream:()=>navigator.mediaDevices.getUserMedia({video:{width:1280,height:720},audio:true})});

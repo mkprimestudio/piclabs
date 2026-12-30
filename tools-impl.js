@@ -1,3 +1,4 @@
+window.PLTXT=s=>{try{if(document.documentElement.lang!=="ar")return s;const d=window.PL_AR||{};return d[s]||s}catch(e){return s}};
 /* piclabs tools - working tools. Each key is a tool slug from tools.js. */
 (()=>{
 const I=window.IMPL={},$=(s,r=document)=>r.querySelector(s),E=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -5,7 +6,7 @@ const ui=(el,h)=>{el.className="stage live";el.innerHTML=h};
 /* the Arabic rules live in arabic-text.js; the fallback keeps a tool usable if it never loads */
 const ARA=window.PLAR||{hasArabic:()=>false,hasArabicLetters:()=>false,ORNAMENTS:[],kashida:s=>s,slug:s=>({ar:s,ascii:s}),collator:()=>null,fromPresentation:s=>s,toDigits:s=>s};
 const fmt=n=>Number.isFinite(n)?String(+n.toPrecision(10)):(window.PLT?PLT("n/a","غير متاح"):"n/a"),m2=n=>Number.isFinite(n)?(Math.round(n*100)/100).toLocaleString():(window.PLT?PLT("n/a","غير متاح"):"n/a");
-const mk=(box,fs)=>{box.innerHTML=fs.map(f=>`<label>${f.l}${f.o?`<select data-k="${f.k}">${f.o.map(o=>`<option${o==f.v?" selected":""}>${E(o)}</option>`).join("")}</select>`:`<input data-k="${f.k}" type="${f.t||(typeof f.v=="number"?"number":"text")}" value="${E(f.v)}" step="any">`}</label>`).join("")};
+const mk=(box,fs)=>{box.innerHTML=fs.map(f=>`<label>${f.l}${f.o?`<select data-k="${f.k}">${f.o.map(o=>`<option value="${E(o)}"${o==f.v?" selected":""}>${E(o)}</option>`).join("")}</select>`:`<input data-k="${f.k}" type="${f.t||(typeof f.v=="number"?"number":"text")}" value="${E(f.v)}" step="any">`}</label>`).join("")};
 const vals=(box,fs)=>Object.fromEntries(fs.map(f=>{const e=$(`[data-k="${f.k}"]`,box);return[f.k,typeof f.v=="number"?+e.value:e.value]}));
 /* text in, text out. An optional hint(input, result) puts a note under the boxes: it is where a
    style explains, in the page language, what it cannot do for Arabic and what to use instead. */
@@ -13,7 +14,7 @@ const text=(fn,hint)=>el=>{ui(el,`<div class="io"><label>Input<textarea id="i" r
  const i=$("#i",el),o=$("#o",el),m=$("#m",el),h=$("#h",el);
  const note=v=>{const t=hint?hint(i.value,v):"";h.innerHTML=t||"";h.hidden=!t};
  i.oninput=async()=>{try{const v=await fn(i.value);o.value=v==null?"":v;m.textContent="";note(v)}catch(e){o.value="";h.hidden=true;h.innerHTML="";m.textContent=e.message}};
- $("#c",el).onclick=()=>navigator.clipboard.writeText(o.value).then(()=>m.textContent="Copied.")};
+ $("#c",el).onclick=()=>navigator.clipboard.writeText(o.value).then(()=>m.textContent=PLTXT("Copied."))};
 /* fields in, rows out */
 const form=(fs,fn,again)=>el=>{ui(el,`<div class="grid" id="fl"></div>${again?'<button id="go">Generate again</button>':""}<dl id="res"></dl>`);
  const box=$("#fl",el),res=$("#res",el);mk(box,fs);
@@ -118,7 +119,7 @@ Object.assign(I,{
 "break-even-calculator":form([N("f","Fixed costs",5000),N("p","Price per unit",25),N("v","Variable cost per unit",10)],x=>[["Break-even units",Math.ceil(x.f/(x.p-x.v))],["Break-even revenue",m2(Math.ceil(x.f/(x.p-x.v))*x.p)]]),
 "rule-of-72":form([N("r","Annual return %",7)],x=>[["Years to double",fmt(72/x.r)]]),
 "bmi-calculator":form([N("w","Weight (kg)",70),N("h","Height (cm)",175)],x=>{const b=x.w/(x.h/100)**2;return[["BMI",fmt(Math.round(b*10)/10)],["Range",b<18.5?"Under 18.5":b<25?"18.5 to 24.9":b<30?"25 to 29.9":"30 or more"]]}),
-"age-calculator":form([{k:"d",l:"Birth date",v:"2000-01-01",t:"date"}],x=>{const b=new Date(x.d),n=new Date();let y=n.getFullYear()-b.getFullYear(),m=n.getMonth()-b.getMonth(),d=n.getDate()-b.getDate();if(d<0){m--;d+=new Date(n.getFullYear(),n.getMonth(),0).getDate()}if(m<0){y--;m+=12}return[["Age",`${y} years, ${m} months, ${d} days`],["Days lived",Math.floor((n-b)/864e5)]]}),
+"age-calculator":form([{k:"d",l:"Birth date",v:"2000-01-01",t:"date"}],x=>{const b=new Date(x.d),n=new Date();let y=n.getFullYear()-b.getFullYear(),m=n.getMonth()-b.getMonth(),d=n.getDate()-b.getDate();if(d<0){m--;d+=new Date(n.getFullYear(),n.getMonth(),0).getDate()}if(m<0){y--;m+=12}const _arAge=(()=>{try{return document.documentElement.lang==="ar"}catch(e){return false}})();return[["Age",_arAge?`${y} سنة، ${m} شهر، ${d} يوم`:`${y} years, ${m} months, ${d} days`],["Days lived",Math.floor((n-b)/864e5)]]}),
 "date-difference":form([{k:"a",l:"From",v:"2026-01-01",t:"date"},{k:"b",l:"To",v:"2026-12-31",t:"date"}],x=>{const d=Math.round((new Date(x.b)-new Date(x.a))/864e5);return[["Days",d],["Weeks",fmt(d/7)]]}),
 "unix-timestamp":form([{k:"t",l:"Unix seconds, or a date",v:String(Math.floor(Date.now()/1e3))}],x=>{const d=/^-?\d+$/.test(x.t.trim())?new Date(+x.t*1e3):new Date(x.t);if(isNaN(d))throw Error("Not a valid timestamp or date");return[["ISO 8601",d.toISOString()],["Local",d.toString()],["Unix seconds",Math.floor(d/1e3)]]}),
 /* ---- generators ---- */
@@ -128,21 +129,55 @@ Object.assign(I,{
 I["random-string"]=I["nanoid-generator"]=I["secret-generator"]=form([N("l","Length",24)],x=>[["Random string",[...crypto.getRandomValues(new Uint8Array(Math.min(x.l,256)))].map(b=>"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_-"[b%64]).join("")]],1);
 /* ---- images (canvas) ---- */
 const cv=(w,h)=>Object.assign(document.createElement("canvas"),{width:Math.max(1,Math.round(w)),height:Math.max(1,Math.round(h))});
-const img=(fs,proc)=>el=>{ui(el,`<label>Choose images<input type="file" id="f" accept="image/*" multiple></label><div class="grid" id="fl"></div><button id="go">Process</button><div class="outs" id="out"></div>`);
+const zipLib=async()=>{if(window.JSZip)return window.JSZip;for(const src of ["/vendor/jszip/jszip.min.js","https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"]){try{await new Promise((ok,no)=>{const sc=document.createElement("script");sc.src=src;sc.onload=ok;sc.onerror=()=>no(Error("no"));document.head.append(sc)});if(window.JSZip)return window.JSZip}catch(e){}}throw Error("Could not load the ZIP engine. Check your connection.")};
+const img=(fs,proc,opts={})=>el=>{ui(el,`<label>Choose images<input type="file" id="f" accept="image/*" multiple></label><div class="grid" id="fl"></div><button id="go" disabled>Process</button><div class="outs" id="out"></div>`);
  const box=$("#fl",el),out=$("#out",el);mk(box,fs);
+ /* a slider shows its value right in the label */
+ box.querySelectorAll('input[type=range]').forEach(r=>{const lab=r.closest("label");const b=document.createElement("b");b.className="pl-rangeval";b.setAttribute("data-noi18n","");b.textContent=r.value;b.style.marginLeft="4px";lab.insertBefore(b,r);r.addEventListener("input",()=>{b.textContent=r.value})});
+ /* presets fill the other fields, then the preview re-runs */
+ const prSel=opts.presets?box.querySelector('[data-k="pr"]'):null;
+ if(prSel)prSel.addEventListener("change",()=>{const c=opts.presets[prSel.value];if(!c)return;Object.keys(c).forEach(k=>{const i=box.querySelector(`[data-k="${k}"]`);if(i){i.value=c[k];i.dispatchEvent(new Event("input",{bubbles:true}))}})});
+ /* on the Arabic site the option texts are Arabic, the values stay English */
+ const localize=()=>{if(!/^ar/.test(document.documentElement.lang||""))return;
+  const M={"pr":{Custom:"مخصص",WhatsApp:"واتساب",Web:"ويب",Email:"إيميل",Small:"صغير"},"o":{"WebP (keeps transparency)":"WebP (بيحافظ على الشفافية)"}};
+  Object.keys(M).forEach(k=>{const sel=box.querySelector(`[data-k="${k}"]`);if(!sel)return;sel.setAttribute("data-noi18n","");
+   [...sel.options].forEach(o=>{if(M[k][o.value])o.textContent=M[k][o.value]})})};
+ localize();
+ const applyHide=()=>{if(!opts.hideWhen)return;const hide=opts.hideWhen(vals(box,fs));Object.keys(hide).forEach(k=>{const i=box.querySelector(`[data-k="${k}"]`);if(i){const l=i.closest("label");if(l)l.style.display=hide[k]?"none":""}})};
+ /* the card itself takes a drop, and a pasted image goes in the same way */
+ const fin=$("#f",el),go=$("#go",el);
+ const gate=()=>{go.disabled=!fin.files.length};
+ const take=list=>{const files=[...list].filter(f=>/^image\//.test(f.type));if(!files.length)return;
+  const dt=new DataTransfer();files.forEach(f=>dt.items.add(f));fin.files=dt.files;
+  fin.dispatchEvent(new Event("change",{bubbles:true}));gate()};
+ const hint=document.createElement("p");hint.className="pl-drop-hint";hint.setAttribute("data-noi18n","");
+ hint.textContent=(typeof PLTL==="function")?PLTL("or drop images here, or paste one (Ctrl/\u2318 + V)","أو اسحب الصور هنا، أو الصق صورة (Ctrl/\u2318 + V)"):"or drop images here";
+ const firstLab=el.querySelector("label");if(firstLab)firstLab.insertAdjacentElement("afterend",hint);
+ gate();
+ ["dragenter","dragover"].forEach(ev=>el.addEventListener(ev,e=>{if(e.dataTransfer&&[...e.dataTransfer.types].includes("Files")){e.preventDefault();el.classList.add("is-over")}}));
+ ["dragleave","dragend","drop"].forEach(ev=>el.addEventListener(ev,()=>el.classList.remove("is-over")));
+ el.addEventListener("drop",e=>{if(!e.dataTransfer)return;e.preventDefault();take(e.dataTransfer.files)});
+ el.addEventListener("paste",e=>{if(!e.clipboardData)return;const files=[...(e.clipboardData.files||[])];if(files.length){e.preventDefault();take(files)}});
  /* the image and every settings change re-run on their own, so the result is on screen
     without hunting for the Process button; the button stays for the explicit path */
  let t=null;const kick=()=>{clearTimeout(t);t=setTimeout(()=>{if($("#f",el).files.length)run()},220)};
- const run=async()=>{const v=vals(box,fs);out.innerHTML="";const files=[...$("#f",el).files];if(!files.length)return out.textContent="Pick at least one image first.";
+ const run=async()=>{const v=vals(box,fs);out.innerHTML="";const files=[...$("#f",el).files];if(!files.length)return out.textContent=PLTXT("Pick at least one image first.");
+  const pairs=[];
   for(const f of files){const bm=await createImageBitmap(f),{c,mime,ext}=proc(bm,v),b=await new Promise(r=>c.toBlob(r,mime,(v.q||92)/100)),a=document.createElement("a");
-   a.href=URL.createObjectURL(b);a.download=f.name.replace(/\.[^.]+$/,"")+"."+ext;a.textContent=PLT("Download ","تحميل ")+`${a.download} (${Math.round(b.size/1024)} KB)`;out.append(a)}};
- $("#go",el).onclick=run;$("#f",el).onchange=kick;box.oninput=box.onchange=kick};
+   const pct=f.size?Math.round((1-b.size/f.size)*100):0;
+   a.href=URL.createObjectURL(b);a.download=f.name.replace(/\.[^.]+$/,"")+"."+ext;
+   a.textContent=PLT("Download ","تحميل ")+`${a.download} (${Math.round(b.size/1024)} KB`+(pct>0?`, ${pct}% ${PLT("smaller","أصغر")}`:"")+")";
+   out.append(a);pairs.push([a.download,b])}
+  if(pairs.length>1){const z=document.createElement("a");z.href="#";z.className="pl-zip";z.textContent=PLT("Download all as ZIP","تحميل الكل ZIP");
+   z.onclick=async e=>{e.preventDefault();const was=z.textContent;z.textContent=PLT("Zipping…","جاري الضغط…");try{const Z=await zipLib(),zip=new Z();pairs.forEach(([n,b])=>zip.file(n,b));const blob=await zip.generateAsync({type:"blob"}),u=URL.createObjectURL(blob),d=document.createElement("a");d.href=u;d.download="piclabs-images.zip";d.click()}catch(err){z.textContent=err.message}finally{z.textContent=was}};
+   out.append(z)}};
+ go.onclick=run;fin.onchange=()=>{gate();kick()};box.oninput=box.onchange=()=>{applyHide();kick()};applyHide()};
 const draw=(bm,w,h,mime)=>{const c=cv(w,h),x=c.getContext("2d");if(mime=="image/jpeg"){x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height)}x.drawImage(bm,0,0,c.width,c.height);return[c,x]};
-const EXT={"image/png":"png","image/jpeg":"jpg","image/webp":"webp"},Q=N("q","Quality (1-100)",85);
+const EXT={"image/png":"png","image/jpeg":"jpg","image/webp":"webp"},Q={k:"q",l:"Quality",v:85,t:"range"};
 const to=mime=>(bm,v)=>({c:draw(bm,bm.width,bm.height,mime)[0],mime,ext:EXT[mime]});
 Object.assign(I,{"png-to-jpg":img([Q],to("image/jpeg")),"webp-to-jpg":img([Q],to("image/jpeg")),"jpg-to-png":img([],to("image/png")),"webp-to-png":img([],to("image/png")),"gif-to-png":img([],to("image/png")),"bmp-to-png":img([],to("image/png")),"avif-to-png":img([],to("image/png")),"avif-to-jpg":img([Q],to("image/jpeg")),"jpg-to-webp":img([Q],to("image/webp")),"png-to-webp":img([Q],to("image/webp")),
-"image-convert":img([{k:"t",l:"Convert to",v:"jpeg",o:["jpeg","png","webp"]},Q],(bm,v)=>to("image/"+v.t)(bm,v)),
-"image-compress":img([Q,N("w","Max width (px)",1920)],(bm,v)=>{const s=Math.min(1,v.w/bm.width);return{c:draw(bm,bm.width*s,bm.height*s,"image/jpeg")[0],mime:"image/jpeg",ext:"jpg"}}),
+"image-convert":img([{k:"t",l:"Convert to",v:"jpeg",o:["jpeg","png","webp"]},Q],(bm,v)=>to("image/"+v.t)(bm,v),{hideWhen:v=>({q:v.t=="png"})}),
+"image-compress":img([{k:"pr",l:"Preset",v:"Custom",o:["Custom","WhatsApp","Web","Email","Small"]},Q,N("w","Max width (px)",1920),{k:"o",l:"Output",v:"JPEG",o:["JPEG","WebP (keeps transparency)"]}],(bm,v)=>{const s=Math.min(1,v.w/bm.width),mime=v.o.indexOf("WebP")==0?"image/webp":"image/jpeg";return{c:draw(bm,bm.width*s,bm.height*s,mime)[0],mime,ext:mime=="image/webp"?"webp":"jpg"}},{presets:{WhatsApp:{q:80,w:1600},Web:{q:82,w:1920},Email:{q:75,w:1280},Small:{q:65,w:1000}}}),
 "image-resize":img([N("w","Width (px)",800),N("h","Height (px, 0 = keep ratio)",0)],(bm,v)=>({c:draw(bm,v.w,v.h||bm.height*v.w/bm.width,"image/png")[0],mime:"image/png",ext:"png"})),
 "image-rotate":img([{k:"a",l:"Rotate",v:"90",o:["90","180","270"]},{k:"f",l:"Flip",v:"none",o:["none","horizontal","vertical"]}],(bm,v)=>{const q=v.a%180,c=cv(q?bm.height:bm.width,q?bm.width:bm.height),x=c.getContext("2d");x.translate(c.width/2,c.height/2);x.rotate(v.a*Math.PI/180);x.scale(v.f=="horizontal"?-1:1,v.f=="vertical"?-1:1);x.drawImage(bm,-bm.width/2,-bm.height/2);return{c,mime:"image/png",ext:"png"}})});
 I["image-flip"]=img([{k:"f",l:"Flip",v:"horizontal",o:["horizontal","vertical"]}],(bm,v)=>{const c=cv(bm.width,bm.height),x=c.getContext("2d");x.scale(v.f=="horizontal"?-1:1,v.f=="vertical"?-1:1);x.drawImage(bm,v.f=="horizontal"?-bm.width:0,v.f=="vertical"?-bm.height:0);return{c,mime:"image/png",ext:"png"}});

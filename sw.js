@@ -4,12 +4,13 @@
    and third-party libraries are cached the first time they are used, so a tool keeps working
    offline after one online visit. */
 "use strict";
-var V = "2026-12-12k201";
+var V = "2026-12-30k372";
 var CACHE = "pl-static-" + V;
 var SHELL = [
   "/", "/category", "/tool", "/privacy", "/404",
+  "/ar/", "/ar/category", "/ar/privacy",
   "/style.css?v=" + V, "/app.js?v=" + V, "/boot.js?v=" + V, "/settings.js?v=" + V,
-  "/arabic-text.js?v=" + V, "/tools.js?v=" + V, "/tools-impl-20.js?v=" + V, "/tools-impl-21.js?v=" + V, "/tools-impl.js?v=" + V, "/toolmap.js?v=" + V, "/imgflow.js?v=" + V, "/draw.js?v=" + V, "/draw.css?v=" + V, "/pick.js?v=" + V, "/proskin.js?v=" + V, "/textstudio.js?v=" + V,
+  "/arabic-text.js?v=" + V, "/tools.js?v=" + V, "/tools-impl-20.js?v=" + V, "/tools-impl-21.js?v=" + V, "/tools-impl.js?v=" + V, "/toolmap.js?v=" + V, "/imgflow.js?v=" + V, "/draw.js?v=" + V, "/draw.css?v=" + V, "/pick.js?v=" + V, "/proskin.js?v=" + V, "/textstudio.js?v=" + V, "/pl-extra.js?v=" + V, "/pl-extra.css?v=" + V,
   "/fonts/reshaper.js?v=" + V, "/fonts/arabic.js?v=" + V, "/fonts/embed.js?v=" + V,
   "/manifest.webmanifest",
   "/icons/icon-192.png", "/icons/icon-512.png", "/icons/icon-maskable-512.png",
@@ -25,6 +26,8 @@ var FALLBACK = '<!doctype html><meta charset="utf-8"><meta name="viewport" conte
   '{body{background:#14161b;color:#eceef2}p{color:#b6bcc8}}</style>' +
   '<div><h1>You are offline / إنت غير متصل</h1><p>Open the site once while connected and it will work offline.</p>' +
   '<p lang="ar" dir="rtl">افتح الموقع مرة واحدة وإنت متصل، وبعدها هيشتغل بدون إنترنت.</p></div>';
+
+var NAV_TIMEOUT = 15000;   /* how long a navigation waits for the network before falling back */
 
 var HAD_ACTIVE = false;
 
@@ -102,9 +105,17 @@ function page(res, status) {
   });
 }
 
+/* a followed redirect lands on another page (a tool address, the home page...): storing that
+   under the address the user typed is how /tool ends up holding a whole tool page */
+function fromPath(res, path) {
+  try { return new URL(res.url).pathname === path; } catch (_) { return false; }
+}
+
 async function nav(req, url) {
-  var key = navKey(url.pathname), res = null;
-  try { res = await timeout(fetch(req), 6000); } catch (_) {}
+  /* the query string is part of the address: /tool?t=pdf-merge and /tool?t=draw are two
+     different pages and must never share one cache entry */
+  var key = navKey(url.pathname) + (url.search || ""), res = null;
+  try { res = await timeout(fetch(req), NAV_TIMEOUT); } catch (_) {}
   if (res && res.type === "opaqueredirect") {
     var u2 = new URL(req.url), p2 = cleanPath(u2.pathname);
     /* a path with no extension and no trailing slash is a directory: the host wants the
@@ -113,10 +124,10 @@ async function nav(req, url) {
     u2.pathname = p2;
     if (u2.toString() !== req.url) {
       try {
-        var r2 = await timeout(fetch(u2.toString()), 6000);
+        var r2 = await timeout(fetch(u2.toString()), NAV_TIMEOUT);
         if (r2 && (r2.ok || r2.status === 404)) {
           var out2 = await page(r2, r2.status);
-          if (r2.ok) { try { var c2 = await caches.open(CACHE); await c2.put(key, out2.clone()); } catch (_) {} }
+          if (r2.ok && fromPath(r2, p2)) { try { var c2 = await caches.open(CACHE); await c2.put(key, out2.clone()); } catch (_) {} }
           return out2;
         }
       } catch (_) {}
@@ -124,13 +135,17 @@ async function nav(req, url) {
   }
   if (res && (res.ok || res.status === 404)) {
     var out = await page(res, res.status);
-    if (res.ok) { try { var c3 = await caches.open(CACHE); await c3.put(key, out.clone()); } catch (_) {} }
+    if (res.ok && fromPath(res, cleanPath(url.pathname))) { try { var c3 = await caches.open(CACHE); await c3.put(key, out.clone()); } catch (_) {} }
     return out;
   }
   var cc = await caches.open(CACHE);
   var hit = await cc.match(key);
-  if (!hit) hit = await cc.match(key, { ignoreSearch: true });
-  if (!hit) hit = await cc.match("/");
+  /* a tool address (?t=...) may only fall back to the tool shell, never to another tool page */
+  if (!hit && !url.search) hit = await cc.match(key, { ignoreSearch: true });
+  if (!hit && url.search && navKey(url.pathname) === "/tool") hit = await cc.match("/tool");
+  /* only the home address may fall back to the cached home page: handing the home page to
+     a tool address is exactly how a tool link ends up showing the home page after a reload */
+  if (!hit && key === "/") hit = await cc.match("/");
   if (hit) return page(hit, 200);
   return new Response(FALLBACK, { status: 200, headers: { "Content-Type": "text/html; charset=utf-8" } });
 }

@@ -1,3 +1,4 @@
+const _ar=()=>{try{return document.documentElement.lang==="ar"}catch(e){return false}};
 /* piclabs tools - batch 2: more text, dev, design, finance and math tools */
 (()=>{
 const{text,form,E,fmt:f,m2:m,N,arNote,arLinks,caseNote,ARA}=window.H,I=window.IMPL,S=(k,l,v,o)=>({k,l,v,o}),D=s=>new Date(s),R=Object.assign;
@@ -24,6 +25,43 @@ const pay=x=>{const i=x.r/1200,n=x.y*12,p=i?x.p*i/(1-(1+i)**-n):x.p/n;return[["M
 const words="able acid aged also area army away baby back ball band bank base bath bear beat bell bird blue boat bold bone book born bowl busy cake calm camp card care cash city clay club coal coat cold cook cool corn dark dawn deer desk dust east edge face farm fast fire fish flag fork frog gate gift glad gold hall hand hill home hope idea iron jazz keen kind lake lamp leaf lime lion maple moon nest note oak pine rain road rose sand ship snow star tree wave wind wolf zone".split(" ");
 const rnd=n=>crypto.getRandomValues(new Uint32Array(1))[0]%n,bytes=n=>crypto.getRandomValues(new Uint8Array(Math.min(n,256)));
 const dt=s=>Math.round(s/864e5);
+/* aspect ratio: one-click presets, and the exact value shown next to the rounded one, so a
+   half-pixel difference is visible instead of hidden behind a tidy whole number. */
+const ARP=[["16:9",1920,1080,"16:9"],["4:5",1080,1350,"4:5"],["1:1",1080,1080,"1:1"],["passport",400,600,"Passport 4x6 cm"]];
+const exNum=n=>{if(!Number.isFinite(n))return "";const s=Math.abs(n)>=1e9?n.toFixed(2):n.toFixed(6);return s.replace(/\.?0+$/,"")||"0"};
+const aspectTool=el=>{
+  const lbl=(a,b)=>L(a,b);
+  el.className="stage live";
+  el.innerHTML=`<div style="display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px" id="arp">${ARP.map(p=>`<button type="button" data-p="${p[0]}">${p[0]==="passport"?lbl("Passport 4x6 cm","جواز سفر 4x6 سم"):p[3]}</button>`).join("")}</div>
+  <div class="grid" id="fl">
+    <label>${lbl("Width","العرض")}<input data-k="w" type="number" step="any" value="1920"></label>
+    <label>${lbl("Height","الارتفاع")}<input data-k="h" type="number" step="any" value="1080"></label>
+    <label>${lbl("New width","العرض الجديد")}<input data-k="n" type="number" step="any" value="1280"></label>
+  </div><dl id="res"></dl>
+  <p style="margin:10px 0 0;color:var(--mute);font-size:.82rem;line-height:1.6">${lbl("The exact value sits next to the rounded one: if they differ, the rounded height is off by part of a pixel. A passport photo is 4x6 cm, the same 2:3 shape as 400x600 px.","القيمة الدقيقة جنب الرقم المدوّر: لو في فرق، يبقى الارتفاع المدوّر ناقص أو زايد جزء من البكسل. صورة الجواز 4x6 سم، ودي نفس نسبة 2:3 زي 400x600 بكسل.")}</p>`;
+  const wIn=el.querySelector('[data-k="w"]'),hIn=el.querySelector('[data-k="h"]'),nIn=el.querySelector('[data-k="n"]'),res=el.querySelector("#res");
+  const run=()=>{
+    const w=+wIn.value,h=+hIn.value,n=+nIn.value;
+    if(!(w>0)||!(h>0)){res.innerHTML=`<dt>${lbl("Error","خطأ")}</dt><dd>${lbl("Width and height must be more than zero.","العرض والارتفاع لازم يكونوا أكبر من صفر.")}</dd>`;return}
+    const rows=[];
+    if(Number.isInteger(w)&&Number.isInteger(h)){const g=(a,b)=>b?g(b,a%b):a,d=g(w,h);rows.push([lbl("Ratio","النسبة"),`${w/d}:${h/d}`])}
+    rows.push([lbl("Ratio as a number","النسبة كرقم"),exNum(w/h)]);
+    const eh=n*h/w,r=Math.round(eh);
+    rows.push([lbl("New height","الارتفاع الجديد"),r+" px"]);
+    rows.push([lbl("Exact new height","الارتفاع الجديد بالظبط"),exNum(eh)+" px"]);
+    const diff=eh-r;
+    if(Math.abs(diff)>1e-9)rows.push([lbl("Difference","الفرق"),(diff>0?"+":"")+exNum(diff)+" px"]);
+    rows.push([lbl("Size","المقاس"),`${w} x ${h}`]);
+    res.innerHTML=rows.map(([k,v])=>`<dt>${E(k)}</dt><dd>${E(v)}</dd>`).join("");
+  };
+  el.querySelector("#arp").addEventListener("click",ev=>{
+    const b=ev.target.closest("button[data-p]");if(!b)return;
+    const p=ARP.find(x=>x[0]===b.dataset.p);if(!p)return;
+    wIn.value=p[1];hIn.value=p[2];nIn.value=p[1];run();
+  });
+  [wIn,hIn,nIn].forEach(i=>{i.oninput=run;i.onchange=run});
+  run();
+};
 R(I,{
 /* text styles. Unicode has no Arabic bold, italic, script, circled, small-caps or upside-down
    letters, so each of those carries a note for Arabic input that says so in the page language
@@ -77,7 +115,7 @@ R(I,{
 "gradient-generator":form([S("t","Type","linear",["linear","radial","conic"]),S("a","Color 1","#2b4eff"),S("b","Color 2","#ff3d81"),N("d","Angle",135)],x=>[["CSS",`background: ${x.t}-gradient(${x.t=="radial"?"":x.t=="conic"?"from "+x.d+"deg, ":x.d+"deg, "}${col(x.a)}, ${col(x.b)});`]]),
 "clamp-generator":form([N("a","Min size (px)",16),N("b","Max size (px)",32),N("c","Min viewport (px)",320),N("d","Max viewport (px)",1280)],x=>{if(!(x.b>x.a))throw Error(L("The maximum size must be larger than the minimum.","الحد الأقصى للحجم لازم يكون أكبر من الحد الأدنى."));if(!(x.d>x.c))throw Error(L("The maximum viewport must be larger than the minimum.","أقصى عرض شاشة لازم يكون أكبر من الأدنى."));const s=(x.b-x.a)/(x.d-x.c),i=x.a-s*x.c;return[["CSS",`font-size: clamp(${x.a/16}rem, ${f(i/16)}rem + ${f(s*100)}vw, ${x.b/16}rem);`]]}),
 "px-to-rem":form([N("p","Pixels",24),N("r","Root size",16)],x=>[["rem / em",f(x.p/x.r)],["Back to px",x.p]]),
-"aspect-ratio":form([N("w","Width",1920),N("h","Height",1080),N("n","New width",1280)],x=>{const g=(a,b)=>b?g(b,a%b):a,d=g(x.w,x.h);return[["Ratio",`${x.w/d}:${x.h/d}`],["New height",f(x.n*x.h/x.w)]]}),
+"aspect-ratio":aspectTool,
 "golden-ratio":form([N("n","Size",100)],x=>[["Larger part",f(x.n/1.618034)],["Smaller part",f(x.n-x.n/1.618034)],["× φ",f(x.n*1.618034)]]),
 "grid-calculator":form([N("n","Size (px)",50),N("g","Grid",8)],x=>[["Snapped",Math.round(x.n/x.g)*x.g],["Up",Math.ceil(x.n/x.g)*x.g]]),
 "viewport-calculator":form([N("v","Value",50),N("w","Viewport width",1440),N("h","Viewport height",900)],x=>[["vw → px",f(x.v*x.w/100)],["vh → px",f(x.v*x.h/100)]]),
@@ -113,7 +151,7 @@ R(I,{
 "ratio-calculator":form([N("a","A",3),N("b","B",4),N("c","C",9)],x=>[["a : b = c : x → x",f(x.b*x.c/x.a)]]),
 "dice-roller":form([N("s","Sides",6),N("n","Dice",2)],x=>{const r=Array.from({length:Math.min(x.n,50)},()=>1+rnd(x.s));return[["Rolls",r.join(", ")],["Total",r.reduce((a,b)=>a+b,0)]]},1),
 "roman-numerals":form([S("v","Number or Roman numeral","2026")],x=>{const T=[[1000,"M"],[900,"CM"],[500,"D"],[400,"CD"],[100,"C"],[90,"XC"],[50,"L"],[40,"XL"],[10,"X"],[9,"IX"],[5,"V"],[4,"IV"],[1,"I"]];if(/^\d+$/.test(x.v)){let n=+x.v,o="";if(n<1||n>3999)throw Error("Use 1 to 3999");for(const[v,s]of T)while(n>=v){o+=s;n-=v}return[["Roman",o]]}let n=0,s=x.v.toUpperCase();for(const[v,r]of T)while(s.startsWith(r)){n+=v;s=s.slice(r.length)}if(s)throw Error("Not a valid Roman numeral");return[["Number",n]]}),
-"number-to-words":form([N("n","Number",1234567)],x=>[["In words",nw(x.n)]]),"amount-in-words":form([N("n","Amount",1250.75)],x=>[["In words",`${nw(x.n)} and ${String(Math.round(x.n%1*100)).padStart(2,"0")}/100 only`]]),
+"number-to-words":form([N("n","Number",1234567)],x=>[["In words",_ar()?_aInt(Math.round(x.n)):nw(x.n)]]),"amount-in-words":form([N("n","Amount",1250.75)],x=>[["In words",_ar()?_aTafqeet(x.n,"EGP"):`${nw(x.n)} and ${String(Math.round(x.n%1*100)).padStart(2,"0")}/100 only`]]),
 /* dates */
 "week-number":form([S("d","Date",new Date().toISOString().slice(0,10),)],x=>{const d=D(x.d),t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())),n=t.getUTCDay()||7;t.setUTCDate(t.getUTCDate()+4-n);const y=new Date(Date.UTC(t.getUTCFullYear(),0,1));return[["ISO week",Math.ceil(((t-y)/864e5+1)/7)],["Day of year",dt(d-new Date(d.getFullYear(),0,0))]]}),
 "add-days":form([{k:"d",l:"Start date",v:"2026-01-01",t:"date"},N("n","Days (negative to subtract)",30)],x=>{const d=D(x.d);d.setDate(d.getDate()+x.n);return[["Result",d.toISOString().slice(0,10)],["Weekday",d.toLocaleDateString("en",{weekday:"long"})]]}),
@@ -123,3 +161,77 @@ R(I,{
 "timezone-converter":form([S("t","Date & time",new Date().toISOString().slice(0,16),),S("z","Zone","America/New_York",["UTC","America/New_York","America/Los_Angeles","Europe/London","Europe/Paris","Africa/Cairo","Asia/Dubai","Asia/Kolkata","Asia/Tokyo","Australia/Sydney"])],x=>[["Time there",D(x.t).toLocaleString("en",{timeZone:x.z,dateStyle:"full",timeStyle:"short"})]])});
 I["timestamp-converter"]=I["unix-timestamp"];I["split-bill"]=I["tip-calculator"];I["jwt-inspect"]=I["jwt-decoder"];I["random-string"]=I["random-string"];I["world-clock"]=I["timezone-converter"];
 })();
+
+/* Arabic number words (mirrors tools-impl-22) */
+const _aONES=["","واحد","اثنان","ثلاثة","أربعة","خمسة","ستة","سبعة","ثمانية","تسعة"];
+const TEENS=["عشرة","أحد عشر","اثنا عشر","ثلاثة عشر","أربعة عشر","خمسة عشر","ستة عشر","سبعة عشر","ثمانية عشر","تسعة عشر"];
+const _aTENS=["","عشرة","عشرون","ثلاثون","أربعون","خمسون","ستون","سبعون","ثمانون","تسعون"];
+const HUNDS=["","مئة","مئتان","ثلاثمئة","أربعمئة","خمسمئة","ستمئة","سبعمئة","ثمانمئة","تسعمئة"];
+const _aJoin=a=>a.filter(Boolean).join(" و");
+const under100=n=>{
+  if(n<10)return _aONES[n];
+  if(n<20)return TEENS[n-10];
+  const t=Math.floor(n/10),o=n%10;
+  return o?_aONES[o]+" و"+_aTENS[t]:_aTENS[t];
+};
+const _aUnder=n=>{
+  const h=Math.floor(n/100),r=n%100;
+  return _aJoin([HUNDS[h],under100(r)]);
+};
+const _aSCALES=[
+ ["","", "ألف","ألفان","آلاف","ألفًا"],
+ ["", "", "مليون","مليونان","ملايين","مليونًا"],
+ ["", "", "مليار","ملياران","مليارات","مليارًا"],
+ ["", "", "تريليون","تريليونان","تريليونات","تريليونًا"]
+];
+const _aScale=(n,sc)=>{
+  const s=_aSCALES[sc];
+  if(n===1)return s[2];
+  if(n===2)return s[3];
+  const last=n%100;
+  if(last>=3&&last<=10)return s[4];
+  return s[5];
+};
+const _aInt=n=>{
+  n=Math.floor(Math.abs(n));
+  if(n===0)return "صفر";
+  const groups=[];
+  let rest=n;
+  while(rest>0){groups.push(rest%1000);rest=Math.floor(rest/1000)}
+  const parts=[];
+  for(let i=groups.length-1;i>=0;i--){
+    const g=groups[i];
+    if(!g)continue;
+    if(i===0)parts.push(_aUnder(g));
+    else if(g===1)parts.push(_aScale(1,i-1));
+    else if(g===2)parts.push(_aScale(2,i-1));
+    else parts.push(_aUnder(g)+" "+_aScale(g,i-1));
+  }
+  return _aJoin(parts);
+};
+const _aCUR=[
+ ["EGP","جنيه مصري","جنيه","جنيهان","جنيهات","جنيهًا","قرش","قرشان","قروش","قرشًا"],
+ ["SAR","ريال سعودي","ريال","ريالان","ريالات","ريالًا","هللة","هللتان","هللات","هللة"],
+ ["AED","درهم إماراتي","درهم","درهمان","دراهم","درهمًا","فلس","فلسان","فلوس","فلسًا"],
+ ["USD","دولار أمريكي","دولار","دولاران","دولارات","دولارًا","سنت","سنتان","سنتات","سنتًا"]
+];
+const _aUnit=(n,one,two,few,many)=>{
+  if(n===1)return one+" واحد";
+  if(n===2)return two;
+  const last=n%100;
+  if(last>=3&&last<=10)return few;
+  if(last>=11&&last<=99)return many;
+  return one;
+};
+const _aTafqeet=(amount,cur)=>{
+  const c=_aCUR.find(x=>x[0]===cur)||CURRENCIES[0];
+  const fixed=Math.round(Math.abs(amount)*100);
+  const pounds=Math.floor(fixed/100),piasters=fixed%100;
+  const bits=[];
+  const phrase=(n,one,two,few,many)=>n===1?one+" واحد":n===2?two:_aInt(n)+" "+_aUnit(n,one,two,few,many);
+  if(pounds>0)bits.push(phrase(pounds,c[2],c[3],c[4],c[5]));
+  if(piasters>0)bits.push(phrase(piasters,c[6],c[7],c[8],c[9]));
+  if(!bits.length)bits.push("صفر "+c[2]);
+  return "فقط "+_aJoin(bits)+" لا غير";
+};
+try{window.PL_TAFQEET=_aTafqeet;window.PL_INTWORDS=_aInt}catch(e){}

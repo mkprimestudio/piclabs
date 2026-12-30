@@ -9,7 +9,11 @@ const pathAr=/^\/ar(\/|$)/.test(location.pathname);
    is one click away on its own address */
 const pathLang=/^\/ar(\/|$)/.test(location.pathname)?"ar":null;
 const seoPage=!!(document.body&&document.body.dataset&&document.body.dataset.seo==="1");
-const state={theme:read(KEY_T,"system"),lang:pathLang||(seoPage?"en":read(KEY_L,"en"))};
+const pathEn=/^\/(index\.html)?$/.test(location.pathname);
+const altPair=!!document.querySelector('link[rel="alternate"][hreflang="ar"]');
+const notFound=!!(document.body&&document.body.dataset&&document.body.dataset.page==="404");
+const state={theme:read(KEY_T,"system"),lang:pathLang||((pathEn||seoPage||altPair||notFound)?"en":read(KEY_L,"en"))};
+if(pathLang)try{localStorage.setItem(KEY_L,pathLang)}catch(e){}
 const AR={
  "Conversion":"تحويل الوحدات","All tools":"كل الأدوات","Home":"الرئيسية","Open":"افتح","Most used":"الأكثر استخدامًا",
  "The tools people reach for every day. Hand-picked, we don't track usage.":"الأدوات التي يعود إليها الناس كل يوم. مختارة يدويًا، ولا نتتبع الاستخدام.",
@@ -17,27 +21,37 @@ const AR={
  "Every file tool, right in your browser.":"كل أدوات الملفات، داخل متصفحك.",
  "Free file tools that work privately in your browser":"أدوات ملفات مجانية بتشتغل بخصوصية جوه متصفحك",
  "Compress, convert, edit, and protect PDFs, images, and more — without uploading your files.":"اضغط وحوّل وعدّل واحمِ ملفات PDF والصور وغيرها، من غير ما ترفع ملفاتك.",
- "Browse all tools":"تصفح كل الأدوات",
+ "Browse all tools":"استعرض كل الأدوات",
  "What do you want to do?":"عايز تعمل إيه؟",
  "No matching tools found. Try another search.":"مفيش أدوات مطابقة. جرّب بحث تاني.",
- "Private by default":"الخصوصية هي الأصل",
- "Files stay on your device":"الملفات بتفضل على جهازك",
- "No account required":"مش محتاج حساب",
- "No upload for local tools":"الأدوات المحلية مابترفعش حاجة",
- "Works offline after installation":"بتشتغل بدون إنترنت بعد التثبيت",
+ "Private by default":"الخصوصية أولًا",
+ "Files stay on your device":"ملفاتك تبقى على جهازك",
+ "No account required":"لا تحتاج إلى حساب",
+ "No upload for local tools":"لا يتم رفع الملفات في الأدوات المحلية",
+ "Works offline after installation":"يعمل دون اتصال بعد التثبيت",
 
  "PDFs, images, data and code, handled in your browser. Your files stay on your device. The OCR tools send only the text they read, never the image, to be corrected.":"ملفات PDF والصور والبيانات والكود، كلها بتشتغل جوه متصفحك. ملفاتك بتفضل على جهازك. أدوات تحويل الصور لنص بتبعت النص اللي قرأته بس، مش الصورة، يتصحّح بالذكاء الاصطناعي.",
  "people using piclabs tools":"شخص يستخدم أدوات بيك لابس",
- "free tools":"أداة مجانية","No sign-up":"بدون تسجيل","Works offline once loaded":"تعمل بدون إنترنت بعد التحميل",
+ "free tools":"أداة مجانية","No sign-up":"لا تحتاج إلى حساب","Works offline once loaded":"تعمل بدون إنترنت بعد التحميل",
  "Search tools, e.g. merge pdf":"ابحث عن أداة…","Search tools":"ابحث عن أداة",
  "Free tools that run in your browser. Your files stay on your device; only the text the OCR tools correct leaves the browser.":"أدوات مجانية تعمل داخل متصفحك. ملفاتك تبقى على جهازك، والنص اللي بيتصحّح بالذكاء الاصطناعي بس هو اللي بيخرج من المتصفح.",
  "Free browser tools for PDFs, images, data and code. Your files stay on your device; only text you have corrected with AI leaves the browser.":"أدوات مجانية للمتصفح: PDF والصور والبيانات والكود. ملفاتك بتفضل على جهازك، والنص بس هو اللي بيتبعت لو طلبت تصحيحه بالذكاء الاصطناعي.",
  "tools":"أداة","in":"في","categories":"أقسام","Privacy":"الخصوصية","Settings":"الإعدادات","Theme":"المظهر","Language":"اللغة",
  "Light":"فاتح","Dark":"غامق","System":"النظام","العربية":"العربية",
  "Close":"إغلاق","Install app":"ثبّت التطبيق",
+"Android app:":"تطبيق أندرويد:","Get it on Google Play":"نزّله من Google Play",
+"Get it from Microsoft Store":"نزّله من Microsoft Store",
+"Opens the piclabs app in the Microsoft Store.":"بيفتح تطبيق piclabs على Microsoft Store.",
+"Adds piclabs to this device, and it works offline.":"بيثبّت piclabs على الجهاز وبيشتغل أوفلاين.",
+"On Android it is on Google Play, and on Windows in the Microsoft Store.":"وعلى أندرويد موجود على Google Play، وعلى ويندوز في Microsoft Store.",
+"There is also an app on Google Play and the Microsoft Store.":"وفيه كمان تطبيق على Google Play وMicrosoft Store.",
+"Opens the piclabs app on Google Play.":"بيفتح تطبيق piclabs على Google Play.",
+"The browser version keeps working the same way.":"ونسخة المتصفح شغالة زي ما هي.",
+"Adds piclabs to this computer, and it works offline.":"بيثبّت piclabs على الجهاز وبيشتغل أوفلاين.",
+"On a phone, get the app from Google Play.":"وعلى الموبايل نزّل التطبيق من Google Play",
  "Menu → Add to Home screen":"من القائمة اختار إضافة إلى الشاشة الرئيسية",
  "In Chrome: tap the menu at the top right, then Add to Home screen or Install app.":"في كروم: دوس على قائمة النقط الثلاث فوق على اليمين، وبعدين اختار إضافة إلى الشاشة الرئيسية أو تثبيت التطبيق.",
- "On iPhone Safari: tap Share, then Add to Home Screen.":"في سفاري على الآيفون: دوس على زر المشاركة، وبعدين اختار إضافة إلى الشاشة الرئيسية.","Adds piclabs to your home screen.":"بيضيف piclabs لشاشتك الرئيسية.","Works offline after the first visit.":"بيشتغل بدون إنترنت بعد أول زيارة.","Works offline after the first visit":"تعمل بدون إنترنت بعد أول زيارة","Offline":"غير متصل","Tool not found":"الأداة غير موجودة","Pick one from the home page.":"اختر واحدة من الصفحة الرئيسية.",
+ "On iPhone Safari: tap Share, then Add to Home Screen.":"في سفاري على الآيفون: دوس على زر المشاركة، وبعدين اختار إضافة إلى الشاشة الرئيسية.","Adds piclabs to your home screen.":"أضف piclabs إلى الشاشة الرئيسية،","Works offline after the first visit.":"واستخدمه دون اتصال بعد أول زيارة.","Works offline after the first visit":"تعمل بدون إنترنت بعد أول زيارة","Offline":"غير متصل","Tool not found":"الأداة غير موجودة","Pick one from the home page.":"اختر واحدة من الصفحة الرئيسية.",
  "PDF":"PDF","Images":"الصور","Audio & Video":"الصوت والفيديو","Data":"البيانات","Design":"التصميم","Files":"الملفات",
  "Security":"الأمان","Text":"النصوص","Business":"الأعمال","Social":"التواصل","Utilities":"أدوات مساعدة","Developer":"المطورين"
 };
@@ -175,7 +189,8 @@ function applyDom(){
  document.querySelectorAll("[aria-label]").forEach(el=>{const v=el.getAttribute("aria-label");const t=AR[v]||TOOLAR[v];if(t)el.setAttribute("aria-label",t)});
  document.querySelectorAll("[title]").forEach(el=>{const v=el.getAttribute("title");const t=AR[v]||TOOLAR[v];if(t)el.setAttribute("title",t)});
 }
-const BUILD="2026-12-12k201";
+const BUILD="2026-12-30k372";
+window.PLPROMPTS=520;
 const markBuild=()=>{
  const f=document.querySelector("footer .wrap");if(!f||f.querySelector(".pl-build"))return;
  const s=document.createElement("span");s.className="pl-build";s.textContent="build "+BUILD;
@@ -204,7 +219,25 @@ const toast=(msg)=>{
  t.classList.remove("on");void t.offsetWidth;t.classList.add("on");
  toast.t=setTimeout(()=>{t.classList.remove("on")},4200);
 };
+const PLAY_URL="https://play.google.com/store/apps/details?id=tech.piclabs.app";
+const STORE_URL="https://apps.microsoft.com/detail/9NZBXG862X5M";
+const UA=()=>navigator.userAgent||"";
+const onAndroid=()=>/Android/i.test(UA());
+const onWindows=()=>/Windows/i.test(UA())||(navigator.userAgentData&&navigator.userAgentData.platform==="Windows");
+/* a phone or tablet that installs web apps instead of using a store: iPhone, iPad and Mac */
+const onAppleMobile=()=>/iPhone|iPad|iPod/i.test(UA())||(/Macintosh/i.test(UA())&&(navigator.maxTouchPoints||0)>1);
+const onMac=()=>/Macintosh|Mac OS X/i.test(UA())&&!onAppleMobile();
 const ICON_INSTALL='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4.5v9.6"/><path d="M7.7 10.3 12 14.6l4.3-4.3"/><path d="M5.5 19h13"/></svg>';
+const ICON_PLAY='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M7 4.5 19 12 7 19.5Z"/></svg>';
+/* the hero offers the store that matches the device; on the other platforms the Google Play
+   link stays visible as one quiet line, so a desktop visitor still finds the Android app */
+const playLine=()=>{
+ if(onAndroid())return null;
+ const a=document.createElement("a");
+ a.className="pl-playline";a.href=PLAY_URL;a.target="_blank";a.rel="noopener";
+ a.innerHTML=ICON_PLAY+"<span>"+T("Android app:")+"</span> <span class=\"u\">"+T("Get it on Google Play")+"</span>";
+ return a;
+};
 const installBtn=()=>{
  const host=document.querySelector(".hero .wrap");if(!host)return;
  if(host.querySelector(".pl-install-btn"))return;   /* already offered once: never render a second button */
@@ -213,11 +246,25 @@ const installBtn=()=>{
  if(c)c.hidden=true;
  if(b)return;
  const el=document.createElement("div");el.id="pl-install";el.className="pl-install";
- el.innerHTML='<button type="button" class="pl-install-btn">'+ICON_INSTALL+'<span></span></button><p class="pl-install-note"></p>';
- const btn=el.querySelector("button"), note=el.querySelector(".pl-install-note");
- btn.querySelector("span").textContent=T("Install app");
- note.innerHTML=T("Adds piclabs to your home screen.")+"<br>"+T("Works offline after the first visit.");
- btn.addEventListener("click",async()=>{
+ const slot=document.getElementById("hbtn-install");
+ /* the app is published on Google Play and the Microsoft Store, so outside the hero row the
+    button opens the store page; iPhone, iPad and Mac have no store listing, so they keep the
+    browser install prompt. The hero row already carries a store link of its own, so there the
+    slot stays the browser install button: on Windows the store label used to land here too and
+    the row showed the same button twice */
+ const store=onAndroid()?{url:PLAY_URL,label:T("Get it on Google Play"),note:T("Opens the piclabs app on Google Play.")+"<br>"+T("The browser version keeps working the same way.")}
+  :(!slot&&onWindows())?{url:STORE_URL,label:T("Get it from Microsoft Store"),note:T("Opens the piclabs app in the Microsoft Store.")+"<br>"+T("The browser version keeps working the same way.")}
+  :null;
+ el.innerHTML=store
+  ?'<a class="pl-install-btn" href="'+store.url+'" target="_blank" rel="noopener">'+ICON_INSTALL+'<span></span></a><p class="pl-install-note"></p>'
+  :'<button type="button" class="pl-install-btn">'+ICON_INSTALL+'<span></span></button><p class="pl-install-note"></p>';
+ const btn=el.querySelector(".pl-install-btn"), note=el.querySelector(".pl-install-note");
+ btn.querySelector("span").textContent=store?store.label:T("Install app");
+ note.innerHTML=store?store.note
+  :(onMac()||onAppleMobile()
+    ?T("Adds piclabs to this device, and it works offline.")+"<br>"+T("On Android it is on Google Play, and on Windows in the Microsoft Store.")
+    :T("Adds piclabs to this device, and it works offline.")+"<br>"+T("There is also an app on Google Play and the Microsoft Store."));
+ if(!store)btn.addEventListener("click",async()=>{
   if(!deferred){toast(T("Menu \u2192 Add to Home screen"));return}
   const p=deferred;deferred=null;
   if(el.parentNode)el.remove();
@@ -225,23 +272,24 @@ const installBtn=()=>{
   if(note.parentNode)note.remove();
   const c2=claimEl();if(c2)c2.hidden=false;try{p.prompt();await p.userChoice}catch(e){}
  });
- const slot=document.getElementById("hbtn-install");
  if(slot){
   /* the hero has a button row: put Install app next to Browse all tools, note under both */
   slot.replaceWith(btn);
   const row=document.getElementById("hbtns");
   if(row&&row.parentNode)row.parentNode.insertBefore(note,row.nextSibling);
+  const pl=playLine();if(pl&&note.parentNode)note.after(pl);
   return;
  }
  const s=host.querySelector(".search");
  if(s)host.insertBefore(el,s);else host.appendChild(el);
+ const pl2=playLine();if(pl2)el.appendChild(pl2);
 };
 window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferred=e;installBtn()});
 window.addEventListener("appinstalled",()=>{deferred=null;const b=document.getElementById("pl-install");if(b)b.remove();const c=claimEl();if(c)c.hidden=false});
 regSW();
 const ensure=()=>{try{if(!document.getElementById("pl-gear"))gear();markBuild();installBtn()}catch(e){}};
 const TT=x=>(state.lang==="ar"&&(AR[x]||TOOLAR[x]))||x;
-window.PLSET={T,TT,AR,state,applyTheme,applyLang,gear,applyDom,build:BUILD,refresh(){buildPanel();gear();ensure()}};
+window.PLCOUNT=621;window.PLCOUNT_LABEL="600+";window.PLSET={T,TT,AR,state,applyTheme,applyLang,gear,applyDom,build:BUILD,refresh(){buildPanel();gear();ensure()}};
 applyTheme();applyLang();
 const boot=async()=>{applyLang();ensure();
  if(state.lang==="ar")await loadToolAR();
@@ -273,4 +321,6 @@ try{
  mo2.observe(document.body,{childList:true,subtree:true});
 }catch(e){}
 arDir();
+/* recently used, favourites and the per-tool feedback button: one small add-on file */
+try{if(!window.__PLX&&document.body){const s=document.createElement("script");s.src="/pl-extra.js?v="+encodeURIComponent(BUILD);s.async=true;document.body.appendChild(s)}}catch(e){}
 })();

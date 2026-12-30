@@ -1,0 +1,47 @@
+/* piclabs tools - recently used, favourites and per-tool feedback.
+   Uses the site's own tokens so light and dark both come out right. */
+.pl-list li{display:flex;align-items:center;gap:8px}
+.pl-list li a{flex:1;min-width:0}
+.pl-x{flex:0 0 auto;width:36px;height:36px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--mute);font:inherit;font-size:.9rem;line-height:1;cursor:pointer}
+.pl-x:hover{color:var(--err);border-color:color-mix(in srgb,var(--err) 40%,var(--line))}
+.pl-sec h2{display:flex;align-items:center;flex-wrap:wrap;gap:12px}
+.pl-clear{font:inherit;font-size:.8rem;font-weight:600;color:var(--mute);background:none;border:1px solid var(--line);border-radius:999px;padding:5px 12px;cursor:pointer}
+.pl-clear:hover{color:var(--ink);border-color:var(--mute)}
+html[dir=rtl] .pl-x{font-size:.8rem}
+
+/* the star that saves a tool */
+.pl-star{display:inline-flex;align-items:center;gap:6px;font:inherit;font-size:.8rem;font-weight:700;line-height:1;color:var(--mute);background:var(--soft);border:1px solid var(--line);border-radius:999px;padding:5px 11px;cursor:pointer;white-space:nowrap}
+.pl-star svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.pl-star:hover{color:var(--ink)}
+.pl-star[aria-pressed=true]{color:var(--warn);border-color:color-mix(in srgb,var(--warn) 40%,var(--line));background:color-mix(in srgb,var(--warn) 12%,var(--panel))}
+.pl-star[aria-pressed=true] svg{fill:currentColor}
+
+/* feedback strip under the tool */
+.pl-fb{display:flex;justify-content:center;margin:22px 0 4px}
+.pl-fb-in{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;border:1px dashed var(--line);border-radius:14px;padding:10px 16px;color:var(--mute);font-size:.9rem}
+.pl-fb-b{font:inherit;font-size:.9rem;font-weight:700;color:var(--brand);background:none;border:1px solid color-mix(in srgb,var(--brand) 35%,var(--line));border-radius:999px;padding:6px 14px;cursor:pointer}
+.pl-fb-b:hover{background:color-mix(in srgb,var(--brand) 10%,transparent)}
+
+/* the feedback dialog */
+dialog.pl-dlg{border:1px solid var(--line);border-radius:16px;padding:0;width:calc(100% - 32px);max-width:520px;background:var(--panel);color:var(--ink);box-shadow:0 24px 60px rgba(0,0,0,.28)}
+dialog.pl-dlg::backdrop{background:rgba(12,14,20,.45)}
+.pl-dlg-in{padding:20px}
+.pl-dlg h2{font-size:1.15rem;margin:0 0 6px}
+.pl-dlg p{color:var(--mute);font-size:.9rem;margin:0 0 12px}
+.pl-dlg textarea{width:100%;min-height:110px;font:inherit;font-size:.95rem;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);resize:vertical}
+.pl-dlg textarea:focus-visible{outline:3px solid var(--brand);outline-offset:1px}
+.pl-dlg-actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-top:12px}
+.pl-btn{font:inherit;font-weight:700;font-size:.9rem;border:1px solid var(--line);border-radius:999px;padding:8px 16px;background:var(--panel);color:var(--ink);cursor:pointer}
+.pl-btn.primary{background:var(--brand);border-color:var(--brand);color:var(--brand-ink)}
+.pl-btn.ghost{background:none;color:var(--mute)}
+.pl-btn.ghost:hover{color:var(--ink)}
+.pl-note{font-size:.78rem;line-height:1.5;margin:10px 0 0!important}
+@media(max-width:520px){.pl-fb-in{padding:10px 12px;font-size:.85rem}.pl-dlg-in{padding:16px}}
+
+/* the FAQ block: the site's own headings are tuned for paragraphs, so give the
+   question headings their own scale and a little air (this also fixes the pages
+   that shipped a bare .seo-faq) */
+.seo-faq{margin-top:32px}
+.seo-faq h2{font-size:1.1rem;margin:0 0 14px}
+.seo-faq h3{font-size:.97rem;font-weight:700;margin:18px 0 3px}
+.seo-faq p{margin:0}

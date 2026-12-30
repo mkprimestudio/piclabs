@@ -238,7 +238,7 @@ I["image-to-text"]=el=>{
  el.innerHTML=`
  <div class="ocr-wrap" style="display:grid;gap:18px">
   <div style="padding:18px;border:1px solid var(--line,#ddd);border-radius:14px;background:var(--panel,#fff)">
-   <h2 style="margin:0 0 8px">Professional OCR</h2>
+   <h2 style="margin:0 0 8px">Image to Text (OCR)</h2>
    <p style="margin:0 0 16px;color:var(--mute,#666)">Extract editable text from scanned photos, screenshots and document images. Your files are processed in this browser.</p>
    <label style="display:block;font-weight:600;margin-bottom:7px">Choose images</label>
    <input id="ocr-files" type="file" accept="image/*" multiple style="max-width:100%">
@@ -248,9 +248,9 @@ I["image-to-text"]=el=>{
       <option value="ara+eng" selected>Arabic + English</option><option value="ara">Arabic</option><option value="eng">English</option>
      </select>
     </label>
-    <label style="display:flex;gap:8px;align-items:center;padding:10px 0"><input id="ocr-enhance" type="checkbox" checked> Enhance image for better recognition</label>
+    <label style="display:inline-flex;flex:0 0 auto;gap:6px;align-items:center;padding:2px 0;margin:0;font-weight:400;cursor:pointer;width:auto"><input id="ocr-enhance" type="checkbox" checked style="margin:0;width:auto;flex:0 0 auto"> <span>Enhance image for better recognition</span></label>
    </div>
-   <button id="ocr-run" type="button" style="margin-top:16px">Extract text</button>
+   <button id="ocr-run" type="button" style="margin-top:16px">Extract text from images</button>
    <div id="ocr-status" role="status" aria-live="polite" style="margin-top:12px;color:var(--mute,#666)">Select one or more images to begin.</div>
    <div style="height:8px;background:var(--line,#e5e5e5);border-radius:20px;overflow:hidden;margin-top:10px"><div id="ocr-progress" style="height:100%;width:0;background:var(--brand,#315efb);transition:width .2s"></div></div>
   </div>
@@ -334,8 +334,8 @@ I["image-to-text"]=el=>{
     const area=document.createElement("textarea");area.value=text;area.rows=Math.max(6,Math.min(18,text.split("\n").length+2));const rtl=hasAr(text);area.dir=rtl?"rtl":"auto";
     area.style.cssText="width:100%;padding:11px;border:1px solid var(--line,#ccc);border-radius:8px;font:"+(rtl?"16px/1.9 var(--font-ar, 'Segoe UI', Tahoma, 'Noto Naskh Arabic', sans-serif)":"14px/1.6 ui-monospace,monospace");
     const actions=document.createElement("div");actions.style.cssText="display:flex;gap:8px;flex-wrap:wrap";
-    const copy=document.createElement("button");copy.type="button";copy.textContent="Copy text";copy.onclick=async()=>{try{await navigator.clipboard.writeText(area.value);copy.textContent="Copied"}catch(e){copy.textContent="Copy failed"}};
-    const save=document.createElement("button");save.type="button";save.textContent="Download TXT";save.onclick=()=>download(f.name,area.value);
+    const copy=document.createElement("button");copy.type="button";copy.textContent=PLTXT("Copy text");copy.onclick=async()=>{try{await navigator.clipboard.writeText(area.value);copy.textContent=PLTXT("Copied")}catch(e){copy.textContent=PLTXT("Copy failed")}};
+    const save=document.createElement("button");save.type="button";save.textContent=PLTXT("Download TXT");save.onclick=()=>download(f.name,area.value);
     actions.append(copy,save);
     if(window.PLAICLEAN&&window.PLAICLEAN.available()){
      const ar2=()=>{try{return document.documentElement.lang==="ar"}catch(e){return false}};

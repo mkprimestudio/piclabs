@@ -11,10 +11,12 @@ const JS=async()=>{await load("https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.1
 const nm=(f,s)=>f.name.replace(/\.[^.]+$/,"")+s,open=async(L,f)=>L.PDFDocument.load(await f.arrayBuffer(),{ignoreEncryption:true}),sv=async(d,n)=>({name:n,bytes:await d.save()});
 const sub=async(L,src,idx)=>{const d=await L.PDFDocument.create();(await d.copyPages(src,idx)).forEach(p=>d.addPage(p));return d};
 const pg=(s,n)=>{if(!s||/^all$/i.test(s.trim()))return[...Array(n).keys()];const o=[];for(const p of s.split(",")){const[a,b]=p.trim().split("-").map(Number);for(let i=a;i<=(b||a);i++)if(i>=1&&i<=n)o.push(i-1)}return o};
-const tool=o=>el=>{ui(el,`<label>${o.multi?"Choose files":"Choose a file"}<input type="file" id="f" accept="${o.accept||".pdf,application/pdf"}" ${o.multi?"multiple":""}></label><div class="grid" id="fl"></div>${o.note?`<p class="msg" style="color:var(--mute)">${o.note}</p>`:""}<button id="go">Run</button><div class="outs" id="out"></div><dl id="res"></dl>`);
+const tool=o=>el=>{ui(el,`<label>${o.multi?"Choose files":"Choose a file"}<input type="file" id="f" accept="${o.accept||".pdf,application/pdf"}" ${o.multi?"multiple":""} ${o.append?"data-pl-append":""}></label><div class="grid" id="fl"></div>${o.note?`<p class="msg" style="color:var(--mute)">${o.note}</p>`:""}<button id="go">${o.btn||"Run"}</button><div class="outs" id="out"></div><dl id="res"></dl>`);
  const box=$("#fl",el),out=$("#out",el),res=$("#res",el);mk(box,o.fs||[]);
- $("#go",el).onclick=async()=>{res.innerHTML="";const fl=[...$("#f",el).files];if(!fl.length)return out.textContent=_ar("Pick a file first.","اختار ملف الأول.");out.textContent=_ar("Working…","بشتغل…");
-  try{const r=await o.run(fl,vals(box,o.fs||[]));out.innerHTML="";for(const x of r){if(x.rows)res.innerHTML+=x.rows.map(([k,v])=>`<dt>${E(k)}</dt><dd>${E(v)}</dd>`).join("");else{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([x.bytes],{type:x.type||"application/pdf"}));a.download=x.name;a.textContent=PLT("Download ","تحميل ")+`${x.name} (${Math.round((x.bytes.length??x.bytes.size)/1024)} KB)`;out.append(a)}}}catch(e){out.textContent=PLE(e)}}};
+ let revision=0;const picker=$("#f",el);
+ if(o.append){const clear=()=>{revision++;for(const a of out.querySelectorAll('a[download]'))URL.revokeObjectURL(a.href);out.replaceChildren();res.replaceChildren()};picker.addEventListener("change",clear);picker.addEventListener("pl-selection-change",clear);}
+ $("#go",el).onclick=async()=>{res.innerHTML="";const fl=[...picker.files],rev=++revision;if(o.append&&fl.length<2)return out.textContent=_ar("Select at least two PDFs.","اختر ملفي PDF على الأقل.");if(!fl.length)return out.textContent=_ar("Pick a file first.","اختار ملف الأول.");out.textContent=_ar("Working…","بشتغل…");
+  try{const r=await o.run(fl,vals(box,o.fs||[]));if(rev!==revision)return;out.innerHTML="";for(const x of r){if(x.rows)res.innerHTML+=x.rows.map(([k,v])=>`<dt>${E(k)}</dt><dd>${E(v)}</dd>`).join("");else{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([x.bytes],{type:x.type||"application/pdf"}));a.download=x.name;a.textContent=PLT("Download ","تحميل ")+`${x.name} (${Math.round((x.bytes.length??x.bytes.size)/1024)} KB)`;out.append(a)}}}catch(e){if(rev===revision)out.textContent=PLE(e)}}};
 const P=(fs,fn,x={})=>tool({fs,...x,run:async(fl,v)=>fn(await LIB(),fl,v)});
 const PG=S("p","Pages (e.g. 1-3,5 or all)","all");
 const keep=(name,pick)=>P([PG],async(L,[f],v)=>{const s=await open(L,f),n=s.getPageCount();return[await sv(await sub(L,s,pick(pg(v.p,n),n)),nm(f,name))]});
@@ -24,7 +26,23 @@ const raster=(fixed)=>tool({fs:[N("s","Scale (2 = sharp)",2),...(fixed?[]:[S("t"
 const txt=async f=>{const J=await JS(),d=await J.getDocument({data:await f.arrayBuffer()}).promise,o=[];for(let i=1;i<=d.numPages;i++)o.push((await(await d.getPage(i)).getTextContent()).items.map(x=>x.str).join(" "));return o};
 window.H.tool=tool;
 Object.assign(I,{
-"pdf-merge":P([],async(L,fl)=>{const d=await L.PDFDocument.create();for(const f of fl){const s=await open(L,f);(await d.copyPages(s,s.getPageIndices())).forEach(p=>d.addPage(p))}return[await sv(d,"merged.pdf")]},{multi:1,note:"Select several PDFs. They are merged in the order you chose them."}),
+"pdf-merge":(el=>{el.className="stage live";
+ el.innerHTML=`<label>Choose PDFs<input type="file" id="f" accept=".pdf,application/pdf" multiple></label><div class="grid"><label>Pages from each file<input id="pg" value="all" placeholder="all or 1-3,5"></label></div><div id="ord" class="pl-ord"></div><button id="go" disabled>Merge PDFs & Download</button><div class="outs" id="out"></div><dl id="res"></dl>`;
+ const inp=$("#f",el),ord=$("#ord",el),go=$("#go",el),out=$("#out",el),res=$("#res",el);
+ let files=[];
+ const render=()=>{ord.innerHTML=files.length?files.map((f,i)=>`<div class="pl-ord-row"><span class="pl-ord-nm">${E(f.name)}</span><span class="pl-ord-btns"><button type="button" data-up="${i}" ${i===0?"disabled":""} aria-label="Move up">↑</button><button type="button" data-dn="${i}" ${i===files.length-1?"disabled":""} aria-label="Move down">↓</button></span></div>`).join(""):"";
+  go.disabled=!files.length};
+ inp.addEventListener("change",()=>{files=[...inp.files];render()});
+ ord.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const up=b.dataset.up!==undefined,i=+(up?b.dataset.up:b.dataset.dn),j=up?i-1:i+1;if(j<0||j>=files.length)return;[files[i],files[j]]=[files[j],files[i]];render()});
+ go.onclick=async()=>{out.textContent=PLT("Working…","بشتغل…");res.innerHTML="";
+  try{const Lb=await LIB(),d=await Lb.PDFDocument.create(),range=$("#pg",el).value.trim();
+   for(const f of files){const s=await open(Lb,f);const idx=(range&&range.toLowerCase()!="all")?pg(range,s.getPageCount()):s.getPageIndices();(await d.copyPages(s,idx)).forEach(p=>d.addPage(p))}
+   const item=await sv(d,"merged.pdf"),bytes=item.bytes||item;out.innerHTML="";
+   const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([bytes],{type:"application/pdf"}));a.download=item.name||"merged.pdf";
+   a.textContent=PLT("Download ","تحميل ")+`${a.download} (${Math.round((bytes.length||bytes.size||0)/1024)} KB)`;out.append(a);
+   res.innerHTML=`<dt>Files</dt><dd>${files.length}</dd><dt>Pages</dt><dd>${d.getPageCount()}</dd>`;
+  }catch(e){out.textContent=PLE(e)}};
+}),
 "pdf-split":P([S("m","Mode","ranges",["ranges","every page"]),S("r","Ranges (e.g. 1-3,5)","1-2,3")],async(L,[f],v)=>{const s=await open(L,f),n=s.getPageCount(),g=v.m=="ranges"?v.r.split(","):[...Array(n).keys()].map(i=>String(i+1)),o=[];for(const r of g)o.push(await sv(await sub(L,s,pg(r,n)),nm(f,`-${r.trim()}.pdf`)));return o}),
 "pdf-extract":keep("-extract.pdf",(a)=>a),"pdf-delete-pages":keep("-trimmed.pdf",(a,n)=>[...Array(n).keys()].filter(i=>!a.includes(i))),"pdf-delete-blank":keep("-trimmed.pdf",(a,n)=>[...Array(n).keys()].filter(i=>!a.includes(i))),
 "pdf-reverse":keep("-reversed.pdf",(a,n)=>[...Array(n).keys()].reverse()),"pdf-reorder":keep("-reordered.pdf",(a)=>a),"pdf-duplicate":keep("-duplicated.pdf",(a,n)=>[...Array(n).keys()].flatMap(i=>a.includes(i)?[i,i]:[i])),

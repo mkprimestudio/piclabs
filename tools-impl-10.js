@@ -5,11 +5,14 @@ const stage=(el,h)=>{el.className="stage live";el.innerHTML=h};
 const rows=(res,list)=>res.innerHTML=list.map(([k,v])=>`<dt>${E(k)}</dt><dd>${E(v)}</dd>`).join("");
 const link=(out,item)=>{const a=document.createElement("a");const b=item.bytes instanceof Blob?item.bytes:new Blob([item.bytes],{type:item.type||"application/octet-stream"});a.href=URL.createObjectURL(b);a.download=item.name;a.textContent=PLT("Download ","تحميل ")+`${item.name} (${b.size<1024?b.size+" B":Math.round(b.size/1024)+" KB"})`;out.append(a);return a};
 const loadJS=async(url,key)=>{if(window[key])return window[key];await new Promise((ok,no)=>{const s=document.createElement("script");s.src=url;s.onload=ok;s.onerror=()=>no(Error("Could not load the engine. Check your connection."));document.head.append(s)});return window[key]};
+const _isArDoc=()=>{try{return document.documentElement.lang==="ar"}catch(e){return false}};
+const _docAR={"Your company\nStreet 1, City\nVAT 000":"شركتك\nالشارع ١، المدينة\nرقم ضريبي 000","Client name\nStreet 2, City":"اسم العميل\nالشارع ٢، المدينة","Design work | 1 | 500":"تصميم | 1 | 500","Hosting | 12 | 10":"استضافة | 12 | 10","Taxi to client | 1 | 24":"تاكسي للعميل | 1 | 24","Hotel, 2 nights | 2 | 120":"فندق، ليلتين | 2 | 120","Receipts attached.":"الإيصالات مرفقة.","Thank you for your business.":"شكرًا لتعاملكم معنا.","This credit note corrects a previous invoice.":"الإشعار الدائن ده بيصحّح فاتورة سابقة."};
+const _stageDoc=(el,h)=>{if(_isArDoc())for(const k in _docAR)h=h.split(k).join(_docAR[k]);stage(el,h)};
 const loadQR=()=>loadJS("https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js","qrcode");
 const loadBars=()=>loadJS("https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js","JsBarcode");
 const money=(n,c)=>c+" "+n.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g,",");
 /* ---------- business documents ---------- */
-const doc=(el,cfg)=>{stage(el,`<div class="grid">
+const doc=(el,cfg)=>{_stageDoc(el,`<div class="grid">
  <label>${cfg.fromLabel||"From"}<textarea id="from" rows="2">${E(cfg.from||"Your company\nStreet 1, City\nVAT 000")}</textarea></label>
  <label>${cfg.toLabel||"Bill to"}<textarea id="to" rows="2">${E(cfg.to||"Client name\nStreet 2, City")}</textarea></label>
  <label>${cfg.numLabel||"Number"}<input id="num" value="${E(cfg.num||"INV-0001")}"></label>
@@ -41,7 +44,7 @@ const doc=(el,cfg)=>{stage(el,`<div class="grid">
    <p style="margin-top:26px;color:#555;white-space:pre-line">${E($("#notes",el).value)}</p></body>`;
   const f=document.createElement("iframe");f.style.cssText="width:100%;height:520px;border:0;background:#fff";f.srcdoc=html;$("#pv",el).innerHTML="";$("#pv",el).append(f);
   $("#out",el).innerHTML="";link($("#out",el),{name:(cfg.file||"document")+"-"+$("#num",el).value+".html",bytes:new Blob([html],{type:"text/html"})});
-  const pb=document.createElement("button");pb.textContent="Print / Save as PDF";pb.style.marginLeft="10px";pb.onclick=()=>{const w=window.open("","_blank");w.document.write(html);w.document.close();w.focus();setTimeout(()=>w.print(),300)};$("#out",el).append(pb);
+  const pb=document.createElement("button");pb.textContent=PLTXT("Print / Save as PDF");pb.style.marginLeft="10px";pb.onclick=()=>{const w=window.open("","_blank");w.document.write(html);w.document.close();w.focus();setTimeout(()=>w.print(),300)};$("#out",el).append(pb);
   rows($("#res",el),[["Items",items.length],["Subtotal",money(sub,cur)],["Total",money(total,cur)]])};
  $("#go",el).onclick=build;build()};
 I["invoice-generator"]=el=>doc(el,{title:"Invoice",num:"INV-0001",dueLabel:"Due",file:"invoice"});
@@ -53,7 +56,7 @@ I["receipt-generator"]=el=>doc(el,{title:"Receipt",num:"R-0001",numLabel:"Receip
 I["bill-generator"]=el=>doc(el,{title:"Bill",num:"B-0001",numLabel:"Bill no.",toLabel:"Customer",file:"bill"});
 I["packing-slip"]=el=>doc(el,{title:"Packing Slip",num:"PS-0001",numLabel:"Slip no.",toLabel:"Ship to",file:"packing-slip",items:"Item A | 2 | 0\nItem B | 5 | 0",notes:"No prices are shown on a packing slip. Check contents against the order."});
 I["expense-report"]=el=>doc(el,{title:"Expense Report",num:"EXP-0001",numLabel:"Report no.",fromLabel:"Employee",toLabel:"Submitted to",file:"expense-report",items:"Taxi to client | 1 | 24\nHotel, 2 nights | 2 | 120",notes:"Receipts attached."});
-I["invoice-hours"]=el=>{stage(el,`<div class="grid"><label>From<textarea id="from" rows="2">Your company\nStreet 1, City</textarea></label><label>Client<textarea id="to" rows="2">Client name\nStreet 2, City</textarea></label><label>Invoice no.<input id="num" value="INV-0001"></label><label>Hourly rate<input id="rate" type="number" value="50"></label><label>Currency<input id="cur" value="USD"></label><label>Tax %<input id="tax" type="number" value="0"></label></div><label>Hours — one per line: date | description | hours<textarea id="items" rows="5">2026-12-01 | Design review | 3\n2026-12-02 | Build landing page | 6</textarea></label><button id="go">Build invoice</button><div id="pv" style="margin-top:14px;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff"></div><div class="outs" id="out"></div><dl id="res"></dl>`);
+I["invoice-hours"]=el=>{_stageDoc(el,`<div class="grid"><label>From<textarea id="from" rows="2">Your company\nStreet 1, City</textarea></label><label>Client<textarea id="to" rows="2">Client name\nStreet 2, City</textarea></label><label>Invoice no.<input id="num" value="INV-0001"></label><label>Hourly rate<input id="rate" type="number" value="50"></label><label>Currency<input id="cur" value="USD"></label><label>Tax %<input id="tax" type="number" value="0"></label></div><label>Hours — one per line: date | description | hours<textarea id="items" rows="5">2026-12-01 | Design review | 3\n2026-12-02 | Build landing page | 6</textarea></label><button id="go">Build invoice</button><div id="pv" style="margin-top:14px;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff"></div><div class="outs" id="out"></div><dl id="res"></dl>`);
  $("#go",el).onclick=()=>{const cur=$("#cur",el).value,rate=parseFloat($("#rate",el).value)||0;const lines=$("#items",el).value.split("\n").filter(l=>l.trim()).map(l=>{const p=l.split("|").map(x=>x.trim());return{date:p[0],d:p[1],h:parseFloat(p[2])||0}});
   const totalH=lines.reduce((a,x)=>a+x.h,0);const sub=totalH*rate;const tax=sub*(parseFloat($("#tax",el).value)||0)/100;const total=sub+tax;
   const html=`<!doctype html><meta charset="utf-8"><body style="font:14px/1.5 -apple-system,Segoe UI,sans-serif;max-width:720px;margin:32px auto;padding:0 20px">
@@ -104,9 +107,9 @@ I["countdown-timer"]=el=>{stage(el,`<div class="grid"><label>Target date and tim
 I["timer"]=el=>{stage(el,`<div class="grid"><label>Minutes<input id="m" type="number" value="5"></label><label>Seconds<input id="s" type="number" value="0"></label></div><button id="go">Start</button><button id="stop">Stop</button><div id="pv" style="text-align:center;padding:24px;font:800 44px ui-monospace,monospace"></div>`);
  let iv=null,end=0;
  const tick=()=>{const left=Math.max(0,end-Date.now());const m=Math.floor(left/6e4),s=Math.floor(left/1e3)%60;$("#pv",el).textContent=`${String(m).padStart(2,"0")}:${String(s).padStart(2,"0")}`;
-  if(left<=0){clearInterval(iv);$("#pv",el).textContent="00:00 — time's up";try{const ctx=new (window.AudioContext||window.webkitAudioContext)();const o=ctx.createOscillator();o.connect(ctx.destination);o.frequency.value=880;o.start();setTimeout(()=>{o.stop();ctx.close()},900)}catch(e){}}};
+  if(left<=0){clearInterval(iv);$("#pv",el).textContent=PLTXT("00:00 — time's up");try{const ctx=new (window.AudioContext||window.webkitAudioContext)();const o=ctx.createOscillator();o.connect(ctx.destination);o.frequency.value=880;o.start();setTimeout(()=>{o.stop();ctx.close()},900)}catch(e){}}};
  $("#go",el).onclick=()=>{clearInterval(iv);end=Date.now()+((+$("#m",el).value||0)*60+(+$("#s",el).value||0))*1000;tick();iv=setInterval(tick,250)};
- $("#stop",el).onclick=()=>{clearInterval(iv);$("#pv",el).textContent="stopped"}}
+ $("#stop",el).onclick=()=>{clearInterval(iv);$("#pv",el).textContent=PLTXT("stopped")}}
 I["pomodoro-timer"]=el=>{stage(el,`<div class="grid"><label>Focus (min)<input id="f2" type="number" value="25"></label><label>Short break<input id="sb" type="number" value="5"></label><label>Long break<input id="lb" type="number" value="15"></label></div><button id="go">Start round</button><button id="stop">Stop</button><div id="pv" style="text-align:center;padding:22px"></div><dl id="res"></dl>`);
  let iv=null,end=0,mode="Focus",round=0;
  const tick=()=>{const left=Math.max(0,end-Date.now());const m=Math.floor(left/6e4),s=Math.floor(left/1e3)%60;
@@ -114,7 +117,7 @@ I["pomodoro-timer"]=el=>{stage(el,`<div class="grid"><label>Focus (min)<input id
   rows($("#res",el),[["Round",round],["Mode",mode]]);
   if(left<=0){clearInterval(iv);try{const ctx=new (window.AudioContext||window.webkitAudioContext)();const o=ctx.createOscillator();o.connect(ctx.destination);o.start();setTimeout(()=>{o.stop();ctx.close()},700)}catch(e){}$("#pv",el).innerHTML+=`<div style="color:var(--mute);margin-top:6px">Round finished — pick the next one.</div>`}};
  $("#go",el).onclick=()=>{clearInterval(iv);mode=round%8==7?"Long break":"Focus";const mins=+($("#f2",el).value)||25;round++;end=Date.now()+mins*6e4;tick();iv=setInterval(tick,250)};
- $("#stop",el).onclick=()=>{clearInterval(iv);$("#pv",el).textContent="stopped"}}
+ $("#stop",el).onclick=()=>{clearInterval(iv);$("#pv",el).textContent=PLTXT("stopped")}}
 I["stopwatch"]=el=>{stage(el,`<button id="go">Start</button><button id="lap">Lap</button><button id="stop">Reset</button><div id="pv" style="text-align:center;padding:20px;font:800 44px ui-monospace,monospace">00:00.00</div><div id="laps" style="font:13px ui-monospace,monospace"></div><div class="outs" id="out"></div>`);
  let t0=0,acc=0,iv=null,laps=[];
  const show=()=>{const ms=acc+(iv?Date.now()-t0:0);const m=Math.floor(ms/6e4),s=Math.floor(ms/1e3)%60,cs=Math.floor(ms/10)%100;$("#pv",el).textContent=`${String(m).padStart(2,"0")}:${String(s).padStart(2,"0")}.${String(cs).padStart(2,"0")}`};

@@ -263,7 +263,7 @@ I["photo-editor"]=el=>{stage(el,`<label>Photo<input type="file" id="f" accept="i
  $("#f",el).onchange=run;["#br","#ct","#sa","#ro","#fi","#cr"].forEach(s=>{$(s,el).oninput=$(s,el).onchange=()=>{$("#go",el).onclick=run}});$("#go",el).onclick=run}
 I["webcam-photo"]=el=>{stage(el,`<div class="grid"><label>Countdown (s)<input id="d" type="number" value="3"></label></div><button id="on">Start camera</button><button id="go">Take photo</button><div id="pv" style="margin-top:12px"></div><div class="outs" id="out"></div><dl id="res"></dl><p class="msg" style="color:var(--mute)">The camera feed stays in your browser. Nothing is uploaded.</p>`);
  let stream=null;
- $("#on",el).onclick=async()=>{try{stream=await navigator.mediaDevices.getUserMedia({video:{width:1280,height:720}});const v=document.createElement("video");v.autoplay=true;v.playsInline=true;v.srcObject=stream;v.style.maxWidth="100%";v.style.borderRadius="10px";$("#pv",el).innerHTML="";$("#pv",el).append(v)}catch(e){$("#pv",el).textContent="Camera error: "+e.message}};
+ $("#on",el).onclick=async()=>{try{stream=await navigator.mediaDevices.getUserMedia({video:{width:1280,height:720}});const v=document.createElement("video");v.autoplay=true;v.playsInline=true;v.srcObject=stream;v.style.maxWidth="100%";v.style.borderRadius="10px";$("#pv",el).innerHTML="";$("#pv",el).append(v)}catch(e){$("#pv",el).textContent=PLTXT("Camera error: ")+e.message}};
  $("#go",el).onclick=async()=>{try{if(!stream)throw Error("Start the camera first.");const v=$("#pv video",el);let left=+$("#d",el).value||0;
   if(left>0){const t=$("#res",el);for(let i=left;i>0;i--){t.innerHTML=`<dt>Countdown</dt><dd>${i}</dd>`;await new Promise(r=>setTimeout(r,1000))}}
   const c=cv(v.videoWidth,v.videoHeight);c.getContext("2d").drawImage(v,0,0);const b=await blob(c);
@@ -435,7 +435,7 @@ I["font-inspector"]=el=>{stage(el,`<label>Font file (.ttf, .otf, .woff, .woff2)<
   try{const face=new FontFace(name,buf);await face.load();document.fonts.add(face);
    const sz=+$("#s",el).value||32,wt=+$("#w",el).value||400;
    $("#pv",el).innerHTML=`<div style="font:${wt} ${sz}px '${name}',sans-serif;line-height:1.3;word-break:break-word">${E($("#t",el).value)}</div><div style="font:${wt} ${Math.round(sz*1.8)}px '${name}',sans-serif;margin-top:10px">Aa Bb Cc 0123</div><div style="font:400 13px ui-monospace;margin-top:12px;color:var(--mute)">${E(f.name)} · ${Math.round(f.size/1024)} KB · ${face.status}</div>`;
-   rows($("#res",el),[["Family",name],["Loaded",face.status],["Size",Math.round(f.size/1024)+" KB"]])}catch(e){$("#pv",el).textContent="Could not load this font: "+e.message}};
+   rows($("#res",el),[["Family",name],["Loaded",face.status],["Size",Math.round(f.size/1024)+" KB"]])}catch(e){$("#pv",el).textContent=PLTXT("Could not load this font: ")+e.message}};
  $("#f",el).onchange=run;$("#t",el).oninput=run;$("#s",el).oninput=run;$("#w",el).oninput=run},
 I["svg-inspector"]=el=>{stage(el,`<label>SVG code or file<textarea id="i" rows="7" spellcheck="false" placeholder="<svg …>"></textarea></label><label>…or choose a file<input type="file" id="f" accept=".svg,image/svg+xml"></label><div class="grid" id="pv" style="margin-top:12px"></div><dl id="res"></dl>`);
  const run=()=>{try{const s=$("#i",el).value.trim();if(!s)return;const doc=new DOMParser().parseFromString(s,"image/svg+xml");

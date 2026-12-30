@@ -64,6 +64,12 @@ const rows=(res,list)=>res.innerHTML=list.map(([k,v])=>`<dt>${E(k)}</dt><dd>${E(
 /* generic single/multi file tool: pick files, fill fields, press Run */
 const tool=o=>el=>{stage(el,`<label>${o.multi?"Choose files":"Choose a file"}<input type="file" id="f" accept="${o.accept||".pdf,application/pdf"}" ${o.multi?"multiple":""}></label><div class="grid" id="fl"></div>${o.html||""}${o.note?`<p class="msg" style="color:var(--mute)">${o.note}</p>`:""}<button id="go">${o.btn||"Run"}</button><div class="outs" id="out"></div><dl id="res"></dl>`);
  const box=$("#fl",el),out=$("#out",el),res=$("#res",el);mk(box,o.fs||[]);
+ /* a field can carry its own Arabic label and option texts, so nothing generic leaks */
+ if(document.documentElement.lang==="ar"){(o.fs||[]).forEach(f=>{if(!f.arl&&!f.arO)return;const i=box.querySelector(`[data-k="${f.k}"]`);if(!i)return;const l=i.closest("label");
+  if(f.arl&&l){for(const n of l.childNodes){if(n.nodeType===3){n.textContent=f.arl+" ";break}}}
+  if(f.arO&&i.tagName==="SELECT"){[...i.options].forEach(op=>{if(f.arO[op.value])op.textContent=f.arO[op.value]})}})}
+ /* fields that only matter in some modes stay out of the way otherwise */
+ if(o.when){const upd=()=>{const hide=o.when(vals(box,o.fs||[]))||{};(o.fs||[]).forEach(f=>{const i=box.querySelector(`[data-k="${f.k}"]`);if(!i)return;const l=i.closest("label");if(l)l.style.display=hide[f.k]?"none":""})};["input","change"].forEach(ev=>box.addEventListener(ev,upd));upd()}
  $("#go",el).onclick=async()=>{res.innerHTML="";out.innerHTML="";const fl=[...$("#f",el).files];if(!fl.length&&!$("#ta",el))return out.textContent=_ar("Pick a file first.","اختار ملف الأول.");out.textContent=_ar("Working…","بشتغل…");
   try{const r=await o.run(fl,vals(box,o.fs||[]),el);out.innerHTML="";for(const x of r){if(x.bytes)link(out,x);if(x.rows)rows(res,x.rows);else if(x.text!==undefined)rows(res,[["Result",x.text]])}}catch(e){out.textContent=PLE(e);console.warn("PICLABS "+(e.stack||e))}};
 };
@@ -72,7 +78,7 @@ const PG=S("p","Pages (e.g. 1-3,5 or all)","all");
 const drawOn=(fn)=>async(L,[f],v)=>{const d=await open(f),ft=await d.embedFont(L.StandardFonts.Helvetica),ps=d.getPages();let af=null;try{const vals=Object.values(v||{}).filter(x=>typeof x=="string").join(" ");if(window.AR&&AR.has(vals)&&window.ensureArFont)af=await window.ensureArFont(d)}catch(_){}ps.forEach((p,i)=>fn(L,p,ft,v,i,ps.length,af));return[await sv(d,nm(f,"-stamped.pdf"))]};
 const raster=(ext,mime)=>async(fl,v)=>{const Js=await J(),o=[];
  for(const f of fl){const d=await Js.getDocument({data:await f.arrayBuffer()}).promise;const idx=pgs(v.p)||[...Array(d.numPages).keys()];
-  for(const i of idx){if(i<0||i>=d.numPages)continue;const p=await d.getPage(i+1),vp=p.getViewport({scale:+v.s}),c=cv(vp.width,vp.height),x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);await p.render({canvasContext:x,viewport:vp}).promise;
+  for(const i of idx){if(i<0||i>=d.numPages)continue;const p=await d.getPage(i+1),vp=p.getViewport({scale:v.s=="high"?2:v.s=="small"?1.1:1.5}),c=cv(vp.width,vp.height),x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);await p.render({canvasContext:x,viewport:vp}).promise;
    o.push({name:`${nm(f,"")}-p${i+1}.${ext}`,bytes:await new Promise(r=>c.toBlob(r,mime,.92)),type:mime})}}
  return o};
 const textOf=async(f,password)=>{const Js=await J();const d=await Js.getDocument({data:await f.arrayBuffer(),password}).promise,o=[];
@@ -163,19 +169,26 @@ Object.assign(I,{
   if(t==="/Image")buckets.Images+=len;else if(ty==="/Font"||t==="/Type1C"||t==="/CIDFontType0C"||t==="/OpenType")buckets.Fonts+=len;else if(ty==="/Page"||t==="/Form")buckets["Page content"]+=len;else buckets.Other+=len}
  const total=Object.values(buckets).reduce((a,c)=>a+c,0)||1;
  return[{rows:[["File size",fmtKB(b.length)],["Objects",n],...Object.entries(buckets).map(([k,v])=>[k,fmtKB(v)+` (${Math.round(v/total*100)}%)`])]}]}),
-"pdf-compress":P([S("m","Mode","balanced",["balanced","strong (images become JPEG)"]),N("q","JPEG quality (strong mode)",72),N("s","Resolution (strong mode)",1.5)],async(L,[f],v)=>{const before=(await f.arrayBuffer()).byteLength;
- if(v.m=="balanced"){const d=await open(f);const out=await d.save({useObjectStreams:true,addDefaultPage:false});const saved=Math.max(0,Math.round((1-out.length/before)*100));return[{name:nm(f,"-compressed.pdf"),bytes:out,type:"application/pdf",rows:[["Before",fmtKB(before)],["After",fmtKB(out.length)],["Saved",saved+"%"],["Tip",saved<2?"This file is already compact. Try strong mode to re-encode the pages as images.":"Done."]]}]}
- const Js=await J(),src=await Js.getDocument({data:await f.arrayBuffer()}).promise,d=await L.PDFDocument.create();
- for(let i=1;i<=src.numPages;i++){const p=await src.getPage(i),vp=p.getViewport({scale:+v.s}),c=cv(vp.width,vp.height),x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);await p.render({canvasContext:x,viewport:vp}).promise;
-  const jpg=new Uint8Array(await(await new Promise(r=>c.toBlob(r,"image/jpeg",+v.q/100))).arrayBuffer());const im=await d.embedJpg(jpg);const pg0=d.addPage([vp.width,vp.height]);pg0.drawImage(im,{x:0,y:0,width:vp.width,height:vp.height})}
- const out=await d.save();return[{name:nm(f,"-small.pdf"),bytes:out,type:"application/pdf",rows:[["Before",fmtKB(before)],["After",fmtKB(out.length)],["Saved",Math.max(0,Math.round((1-out.length/before)*100))+"%"],["Note","Strong mode turns pages into images, so text is no longer selectable."]]}]}),
+"pdf-compress":P([{k:"m",l:"Mode",v:"balanced",o:["balanced","strong (images become JPEG)"],arl:"الوضع",arO:{balanced:"متوازن","strong (images become JPEG)":"قوي (تتحول الصور إلى JPEG)"}},{k:"q",l:"JPEG quality (strong mode)",v:72,arl:"جودة JPEG (الوضع القوي)"},{k:"s",l:"Image quality level (strong mode)",v:"standard",o:["high","standard","small"],arl:"جودة الصور في الوضع القوي",arO:{high:"عالية",standard:"متوسطة",small:"صغيرة"}}],async(L,fl,v)=>{
+ const outs=[],rowsOut=[];
+ for(const f of fl){const before=(await f.arrayBuffer()).byteLength;
+  const sizeTag=(was,now)=>{const pct=Math.round(Math.abs(1-now/was)*100);return now<=was?_ar(pct+"% smaller",pct+"% أصغر"):_ar(pct+"% bigger",pct+"% أكبر")};
+  if(v.m=="balanced"){const d=await open(f);const out=await d.save({useObjectStreams:true,addDefaultPage:false});
+   outs.push({name:nm(f,"-compressed.pdf"),bytes:out,type:"application/pdf"});rowsOut.push([f.name,`${fmtKB(before)} → ${fmtKB(out.length)} (${sizeTag(before,out.length)})`]);continue}
+  const Js=await J(),src=await Js.getDocument({data:await f.arrayBuffer()}).promise,d=await L.PDFDocument.create();
+  for(let i=1;i<=src.numPages;i++){const p=await src.getPage(i),vp=p.getViewport({scale:v.s=="high"?2:v.s=="small"?1.1:1.5}),c=cv(vp.width,vp.height),x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);await p.render({canvasContext:x,viewport:vp}).promise;
+   const jpg=new Uint8Array(await(await new Promise(r=>c.toBlob(r,"image/jpeg",+v.q/100))).arrayBuffer());const im=await d.embedJpg(jpg);const pg0=d.addPage([vp.width,vp.height]);pg0.drawImage(im,{x:0,y:0,width:vp.width,height:vp.height})}
+  const out=await d.save();outs.push({name:nm(f,"-small.pdf"),bytes:out,type:"application/pdf"});
+  rowsOut.push([f.name,`${fmtKB(before)} → ${fmtKB(out.length)} (${sizeTag(before,out.length)})`])}
+ if(v.m!="balanced")rowsOut.push([document.documentElement.lang==="ar"?"ملاحظة":"Note",document.documentElement.lang==="ar"?"الوضع القوي بيحوّل الصفحات لصور، فالنص مش هيتحدد بعد كده.":"Strong mode turns pages into images, so text is no longer selectable."]);
+ return[...outs,{rows:rowsOut}]},{multi:1,when:v=>({q:v.m=="balanced",s:v.m=="balanced"})}),
 "pdf-attachments":P([],async(L,[f])=>{const Js=await J(),d=await Js.getDocument({data:await f.arrayBuffer()}).promise;const at=await d.getAttachments();const o=[];const list=[];
  for(const[k,v]of Object.entries(at||{})){const bytes=v.content;o.push({name:v.filename||k,bytes:new Blob([bytes]),type:"application/octet-stream"});list.push([v.filename||k,fmtKB(bytes.length)])}
  if(!o.length)throw Error("This PDF has no embedded files.");return[...o,{rows:list}]}),
 "pdf-compare":tool({html:`<div class="grid"><label>First PDF<input type="file" id="f" accept=".pdf,application/pdf"></label><label>Second PDF<input type="file" id="f2" accept=".pdf,application/pdf"></label></div><div class="grid" id="fl"></div>`,fs:[N("s","Render scale",1)],btn:"Compare",run:async(fl,v,el)=>{const a=$("#f",el).files[0],b=$("#f2",el).files[0];if(!a||!b)throw Error("Pick both PDFs first.");
  const Js=await J(),d1=await Js.getDocument({data:await a.arrayBuffer()}).promise,d2=await Js.getDocument({data:await b.arrayBuffer()}).promise;
  const n=Math.max(d1.numPages,d2.numPages),scores=[],outs=[];
- for(let i=1;i<=n;i++){const rp=async d=>{if(i>d.numPages)return null;const p=await d.getPage(i),vp=p.getViewport({scale:+v.s}),c=cv(vp.width,vp.height),x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);await p.render({canvasContext:x,viewport:vp}).promise;return c};
+ for(let i=1;i<=n;i++){const rp=async d=>{if(i>d.numPages)return null;const p=await d.getPage(i),vp=p.getViewport({scale:v.s=="high"?2:v.s=="small"?1.1:1.5}),c=cv(vp.width,vp.height),x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);await p.render({canvasContext:x,viewport:vp}).promise;return c};
   const c1=await rp(d1),c2=await rp(d2);if(!c1||!c2){scores.push([`Page ${i}`,c1?"only in first":"only in second"]);continue}
   const W=Math.min(c1.width,c2.width),H=Math.min(c1.height,c2.height),g1=cv(W,H).getContext("2d"),g2=cv(W,H).getContext("2d");g1.drawImage(c1,0,0);g2.drawImage(c2,0,0);
   const a1=g1.getImageData(0,0,W,H).data,a2=g2.getImageData(0,0,W,H).data,diff=cv(W,H),dx=diff.getContext("2d"),out=dx.createImageData(W,H);let ch=0;
@@ -227,7 +240,7 @@ Object.assign(I,{
  const {value:html}=await mammoth.convertToHtml({arrayBuffer:await f.arrayBuffer()});
  const doc=new DOMParser().parseFromString(html,"text/html");
  const blocks=[...doc.body.children].map(n=>({tag:n.tagName.toLowerCase(),text:n.textContent.trim()})).filter(b=>b.text);
- return[await sv(await blocksToPdf(L,blocks,{size:v.t}),nm(f,".pdf"))]}),
+ return[await sv(await blocksToPdf(L,blocks,{size:v.t}),nm(f,".pdf"))]},{accept:".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document"}),
 "pptx-to-pdf":P([],async(L,[f])=>{await load("https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js","JSZip");
  const zip=await JSZip.loadAsync(await f.arrayBuffer());const names=Object.keys(zip.files).filter(n=>/^ppt\/slides\/slide\d+\.xml$/.test(n)).sort((a,b)=>(+a.match(/\d+/)[0])-(+b.match(/\d+/)[0]));
  if(!names.length)throw Error("No slides found. Is this a .pptx file?");
@@ -237,7 +250,7 @@ Object.assign(I,{
   const page=d.addPage([720,405]);
   let y=340;paras.forEach((p,i)=>{const sz=Math.min(34,Math.max(10,p.size*.6))*(i===0?1.5:1);const words=win(p.text).split(/\s+/);let line="";const emit=t=>{page.drawText(t,{x:44,y:y-sz,size:sz,font:i===0?bold:reg});y-=sz*1.3};
    for(const w of words){const c=line?line+" "+w:w;if((i===0?bold:reg).widthOfTextAtSize(c,sz)>632&&line){emit(line);line=w}else line=c}if(line)emit(line);y-=8})}
- return[await sv(d,nm(f,".pdf"))]}),
+ return[await sv(d,nm(f,".pdf"))]},{accept:".pptx,application/vnd.openxmlformats-officedocument.presentationml.presentation"}),
 "pdf-viewer":tool({run:async([f],v,el)=>{const Js=await J(),doc=await Js.getDocument({data:await f.arrayBuffer()}).promise;
  el.className="stage live";el.innerHTML=`<div class="edbar" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px"><button id="prev">‹</button><span id="pgno">1 / ${doc.numPages}</span><button id="next">›</button><button id="zo">−</button><span id="zl">100%</span><button id="zi">+</button><input id="q" placeholder="Search text…" style="max-width:220px"><span id="hits" class="msg" style="margin:0"></span></div><div id="pages"></div>`;
  let z=1.2,cur=1;const wrap=$("#pages",el),hits=$("#hits",el);
@@ -257,13 +270,13 @@ Object.assign(I,{
  const drawGrid=async()=>{grid.innerHTML="";for(const [k,p] of pages.entries()){const pp=await doc.getPage(p.i+1),t=await thumb(pp,150),box=document.createElement("div");box.style.cssText="border:2px solid "+(sel.has(k)?"var(--brand)":"var(--line)")+";border-radius:8px;padding:6px;cursor:pointer;background:var(--panel)";
    t.style.cssText="width:100%;display:block;transform:rotate("+p.rot+"deg)";box.append(t);const lab=document.createElement("div");lab.textContent=`Page ${p.i+1}${p.rot?" · "+p.rot+"°":""}`;lab.style.cssText="font-size:.75rem;text-align:center;color:var(--mute)";box.append(lab);
    box.onclick=()=>{sel.has(k)?sel.delete(k):sel.add(k);$("#sel",el).textContent=sel.size+" selected";drawGrid()};grid.append(box)}};
- const act=async a=>{const idx=[...sel].sort((x,y)=>x-y);if(!idx.length)return $("#sel",el).textContent="Select pages first";
+ const act=async a=>{const idx=[...sel].sort((x,y)=>x-y);if(!idx.length)return $("#sel",el).textContent=PLTXT("Select pages first");
   if(a=="del"){pages.splice(0,pages.length,...pages.filter((p,k)=>!sel.has(k)))}else if(a=="dup"){const add=idx.map(k=>pages[k]);pages.push(...add.map(p=>({...p})))}else if(a=="left"){idx.forEach(k=>pages[k].rot=(pages[k].rot+270)%360)}else if(a=="right"){idx.forEach(k=>pages[k].rot=(pages[k].rot+90)%360)}
   else if(a=="up"||a=="down"){const d=a=="up"?-1:1;const order=a=="up"?idx:[...idx].reverse();for(const k of order){const t=k+d;if(t<0||t>=pages.length)continue;[pages[k],pages[t]]=[pages[t],pages[k]]}}
   sel=new Set();$("#sel",el).textContent="";await drawGrid()};
  el.querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>act(b.dataset.a));
  await drawGrid();
- const out=$("#out",el);const btn=document.createElement("button");btn.textContent="Save PDF";btn.onclick=async()=>{try{const Lb=await L(),src=await Lb.PDFDocument.load(await f.arrayBuffer(),{ignoreEncryption:true}),d=await Lb.PDFDocument.create();
+ const out=$("#out",el);const btn=document.createElement("button");btn.textContent=PLTXT("Save PDF");btn.onclick=async()=>{try{const Lb=await L(),src=await Lb.PDFDocument.load(await f.arrayBuffer(),{ignoreEncryption:true}),d=await Lb.PDFDocument.create();
    for(const p of pages){const[cp]=await d.copyPages(src,[p.i]);if(p.rot)cp.setRotation(Lb.degrees((cp.getRotation().angle+p.rot)%360));d.addPage(cp)}
    out.innerHTML="";link(out,{name:nm(f,"-organized.pdf"),bytes:await d.save()})}catch(e){out.textContent=PLE(e)}};
  el.append(btn);return[]}}),
@@ -278,7 +291,7 @@ Object.assign(I,{
 "pdf-screenshot":tool({fs:[N("s","Render scale (3 = crisp)",3)],run:async([f],v,el)=>{const Js=await J(),doc=await Js.getDocument({data:await f.arrayBuffer()}).promise;
  el.className="stage live";el.innerHTML=`<div style="display:flex;gap:8px;align-items:center;margin-bottom:8px"><button id="prev">‹</button><span id="pgno">1 / ${doc.numPages}</span><button id="next">›</button><span class="msg" style="margin:0">Drag a box on the page to capture it.</span></div><div style="position:relative;display:inline-block"><canvas id="pc"></canvas><div id="selbox" style="position:absolute;border:2px dashed #ff3d81;display:none;pointer-events:none"></div></div><div class="outs" id="out" style="margin-top:8px"></div>`;
  let n=1;const c=$("#pc",el),selbox=$("#selbox",el),out=$("#out",el);
- const show=async()=>{const p=await doc.getPage(n),vp=p.getViewport({scale:+v.s});c.width=vp.width;c.height=vp.height;c.style.maxWidth="100%";await p.render({canvasContext:c.getContext("2d"),viewport:vp}).promise;$("#pgno",el).textContent=`${n} / ${doc.numPages}`};
+ const show=async()=>{const p=await doc.getPage(n),vp=p.getViewport({scale:v.s=="high"?2:v.s=="small"?1.1:1.5});c.width=vp.width;c.height=vp.height;c.style.maxWidth="100%";await p.render({canvasContext:c.getContext("2d"),viewport:vp}).promise;$("#pgno",el).textContent=`${n} / ${doc.numPages}`};
  $("#prev",el).onclick=()=>{n=Math.max(1,n-1);show()};$("#next",el).onclick=()=>{n=Math.min(doc.numPages,n+1);show()};
  let sx=0,sy=0,drag=false;
  c.onmousedown=e=>{drag=true;const r=c.getBoundingClientRect();sx=(e.clientX-r.left)*c.width/r.width;sy=(e.clientY-r.top)*c.height/r.height;selbox.style.display="block"};
@@ -298,9 +311,9 @@ Object.assign(I,{
  const sc=$("#sc",holder);await page.render({canvasContext:sc.getContext("2d"),viewport:vp}).promise;el.append(holder);
  const out=document.createElement("div");out.className="outs";el.append(out);
  let placed=null;const paint=()=>{const ctx=sc.getContext("2d");page.render({canvasContext:ctx,viewport:vp}).then(()=>{if(placed){ctx.drawImage(placed.img,placed.x,placed.y,placed.w,placed.h)}})};
- sc.onclick=async e=>{if(!ink)return alert("Draw your signature first.");const r=sc.getBoundingClientRect(),x=(e.clientX-r.left)*sc.width/r.width,y=(e.clientY-r.top)*sc.height/r.height,w=+v.z*vp.scale,h=w*pad.height/pad.width;placed={x:x-w/2,y:y-h/2,w,h,img:pad};paint()};
- const saveBtn=document.createElement("button");saveBtn.textContent="Save signed PDF";saveBtn.style.marginTop="10px";
- saveBtn.onclick=async()=>{if(!placed)return alert("Click on the page to place the signature first.");const Lb=await L(),d=await Lb.PDFDocument.load(await f.arrayBuffer(),{ignoreEncryption:true});const p=d.getPage(pn-1),{height:H}=p.getSize();
+ sc.onclick=async e=>{if(!ink)return alert(PLTXT("Draw your signature first."));const r=sc.getBoundingClientRect(),x=(e.clientX-r.left)*sc.width/r.width,y=(e.clientY-r.top)*sc.height/r.height,w=+v.z*vp.scale,h=w*pad.height/pad.width;placed={x:x-w/2,y:y-h/2,w,h,img:pad};paint()};
+ const saveBtn=document.createElement("button");saveBtn.textContent=PLTXT("Save signed PDF");saveBtn.style.marginTop="10px";
+ saveBtn.onclick=async()=>{if(!placed)return alert(PLTXT("Click on the page to place the signature first."));const Lb=await L(),d=await Lb.PDFDocument.load(await f.arrayBuffer(),{ignoreEncryption:true});const p=d.getPage(pn-1),{height:H}=p.getSize();
   const png=new Uint8Array(await(await new Promise(r=>pad.toBlob(r,"image/png"))).arrayBuffer());const im=await d.embedPng(png);
   p.drawImage(im,{x:placed.x/vp.scale,y:H-placed.y/vp.scale-placed.h/vp.scale,width:placed.w/vp.scale,height:placed.h/vp.scale});
   out.innerHTML="";link(out,{name:nm(f,"-signed.pdf"),bytes:await d.save()})};
@@ -351,7 +364,7 @@ const editor=flags=>el=>{
  ov.onpointerdown=async e=>{if(!doc)return;const[x,y]=pt(e);const c=$("#col",el).value,s=+$("#sz",el).value;const list=anns[page]||(anns[page]=[]);
   if(mode=="text"){list.push({t:"text",x,y,s,c,text:$("#txt",el).value||"Text"})}
   else if(mode=="sign"){list.push({t:"sign",x,y,s:s*1.8,c:"#101a4d",text:$("#txt",el).value||"Signature"})}
-  else if(mode=="img"){const f=$("#sigf",el).files[0];if(!f){alert("Choose an image file in the side panel first.");return}sigImg=sigImg||await createImageBitmap(f);list.push({t:"img",x,y,w:120,h:120*sigImg.height/sigImg.width,img:sigImg})}
+  else if(mode=="img"){const f=$("#sigf",el).files[0];if(!f){alert(PLTXT("Choose an image file in the side panel first."));return}sigImg=sigImg||await createImageBitmap(f);list.push({t:"img",x,y,w:120,h:120*sigImg.height/sigImg.width,img:sigImg})}
   else{drawing={t:mode=="hl"?"hl":mode=="ul"?"ul":mode=="box"?"box":"draw",x,y,w:0,h:0,c,s,pts:[[x,y]]};list.push(drawing)}
   repaint()};
  ov.onpointermove=e=>{if(!drawing)return;const[x,y]=pt(e);if(drawing.t=="draw")drawing.pts.push([x,y]);else{drawing.w=x-drawing.x;drawing.h=y-drawing.y}repaint()};

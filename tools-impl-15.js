@@ -11,7 +11,7 @@ const J=()=>window.pdfjsLib?Promise.resolve(window.pdfjsLib):new Promise((res,re
  document.head.append(s);
 });
 const ensurePP=()=>window.PPOCR?Promise.resolve(window.PPOCR):new Promise((res,rej)=>{
- const s=document.createElement("script");s.src="tools-impl-13.js";
+ const s=document.createElement("script");s.src="/tools-impl-13.js";
  s.onload=()=>window.PPOCR?res(window.PPOCR):rej(Error("OCR engine failed to initialize"));
  s.onerror=()=>rej(Error("Could not load the OCR engine. Check your internet connection."));
  document.head.append(s);

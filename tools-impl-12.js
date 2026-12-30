@@ -77,7 +77,7 @@ const CSS=`<style id="pe-css">
 .pe-trow input[type=color]{width:52px;height:38px;padding:2px;border:1px solid var(--line,#d8dee9);border-radius:8px;background:var(--panel,#fff)}
 .pe-trow select{padding:8px;border:1px solid var(--line,#d8dee9);border-radius:8px;background:var(--panel,#fff);color:inherit;font:inherit}
 .pe-trow button{min-height:38px;padding:0 12px;border-radius:8px;border:1px solid #fca5a5;background:#fef2f2;color:#b91c1c;font-weight:700;font-size:12px;cursor:pointer}
-@font-face{font-family:PiclabsArabic;src:url(fonts/NotoNaskhArabic-Regular.ttf) format("truetype");font-display:swap}
+@font-face{font-family:PiclabsArabic;src:url(/fonts/NotoNaskhArabic-Regular.ttf) format("truetype");font-display:swap}
 @media(min-width:900px){.pe-body{grid-template-columns:minmax(0,1fr) 350px}}
 @media(max-width:560px){.pe-bar>button{font-size:12px;padding:0 10px;min-height:40px}.pe-bar>button.pe-ic{padding:0;min-width:44px;min-height:44px}.pe-grp span{min-width:58px;font-size:12px}.pe-opts label{font-size:12px}.pe-opts input[type=text]{width:96px}.pe-bar.pe-nav>button.primary{flex:1 1 100%;margin-left:0;min-height:48px;font-size:14px}}
 </style>`;
@@ -105,7 +105,7 @@ let arKitLoaded=null,arBytesCache=null;
 const ensureArFont=async(outDoc)=>{
  if(!arKitLoaded){await loadJS("https://cdn.jsdelivr.net/npm/@pdf-lib/fontkit@1.1.1/dist/fontkit.umd.min.js","fontkit");arKitLoaded=window.fontkit}
  try{outDoc.registerFontkit(arKitLoaded)}catch(_){}
- if(!arBytesCache)arBytesCache=await (await fetch("fonts/NotoNaskhArabic-Regular.ttf")).arrayBuffer();
+ if(!arBytesCache)arBytesCache=await (await fetch("/fonts/NotoNaskhArabic-Regular.ttf")).arrayBuffer();
  return await outDoc.embedFont(arBytesCache,{subset:false});
 };
 window.ensureArFont=ensureArFont;
@@ -274,14 +274,14 @@ I["pdf-editor"]=el=>{
  const ocrCache=new Map();let ocrSeq=0,ocrPage=-1;
  const ocrUI=()=>({st:$("#pe-ocrstatus",el),ai:$("#pe-ocrai",el),note:$("#pe-ocrnote",el),toggle:$("#pe-aitoggle",el)});
  const loadPPOCR=()=>window.PPOCR?Promise.resolve(window.PPOCR):new Promise((res,rej)=>{
-  const sc=document.createElement("script");sc.src="tools-impl-13.js?v="+((window.PLSET&&window.PLSET.build)||"1");
+  const sc=document.createElement("script");sc.src="/tools-impl-13.js?v="+((window.PLSET&&window.PLSET.build)||"1");
   sc.onload=()=>window.PPOCR?res(window.PPOCR):rej(Error("engine"));sc.onerror=()=>rej(Error("network"));document.head.append(sc)});
  const useOCRText=(pno,rec)=>{
   if(pageNo!==pno||!rec)return;
   const area=$("#pe-textvalue",el);if(!area)return;
   area.value=rec.text;area.dir=/[\u0600-\u06FF]/.test(rec.text)?"rtl":"auto";
   const cnt=$("#pe-textcount",el);if(cnt)cnt.textContent="OCR";
-  const lst=$("#pe-textlist",el);const emp=lst&&lst.querySelector(".pe-empty");if(emp)emp.textContent="Text read with OCR — edit it in the box below.";
+  const lst=$("#pe-textlist",el);const emp=lst&&lst.querySelector(".pe-empty");if(emp)emp.textContent=PLTXT("Text read with OCR — edit it in the box below.");
   activeText={id:"ocr"+pno,x:24,y:24,w:Math.max(80,pw-48),h:Math.max(60,rec.lines*16),s:12,p:pno};
   const ui=ocrUI();
   if(ui.ai&&window.PLAICLEAN){ui.ai.hidden=false;
@@ -312,9 +312,9 @@ I["pdf-editor"]=el=>{
   }catch(e){
    if(my===ocrSeq){if(ui.st)ui.st.textContent="";
     const lst=$("#pe-textlist",el),emp=lst&&lst.querySelector(".pe-empty");
-    if(emp&&pageNo===pno){emp.textContent="Couldn't read this page. The scan may be too faint.";
-     if(!lst.querySelector(".pe-ocrgo")){const b=document.createElement("button");b.type="button";b.className="pe-ocrgo";b.textContent="Try again";
-      b.onclick=()=>{b.remove();emp.textContent="Reading this page…";ocrCache.delete(pno);autoOCR(pno)};lst.append(b)}}}}
+    if(emp&&pageNo===pno){emp.textContent=PLTXT("Couldn't read this page. The scan may be too faint.");
+     if(!lst.querySelector(".pe-ocrgo")){const b=document.createElement("button");b.type="button";b.className="pe-ocrgo";b.textContent=PLTXT("Try again");
+      b.onclick=()=>{b.remove();emp.textContent=PLTXT("Reading this page…");ocrCache.delete(pno);autoOCR(pno)};lst.append(b)}}}}
   finally{if(my===ocrSeq)ocrPage=-1}
  };
  const extractPageText=async()=>{
@@ -342,7 +342,7 @@ I["pdf-editor"]=el=>{
    });
    count.textContent=`${textBlocks.length} text blocks`;
    autoOCR(pageNo);
-  }catch(err){list.textContent="Could not extract text from this page.";count.textContent="Extraction failed"}
+  }catch(err){list.textContent=PLTXT("Could not extract text from this page.");count.textContent=PLTXT("Extraction failed")}
  };
  const applyTextChange=()=>{
   if(!activeText){setMsg(PLT("Select a text block first.","اختار بلوك نص الأول."));return}
@@ -450,7 +450,7 @@ I["pdf-editor"]=el=>{
  $("#pe-delete-page",el).onclick=()=>{if(!doc)return;if(deletedPages.has(pageNo)){deletedPages.delete(pageNo);setMsg(`Page ${pageNo+1} restored.`)}else{if(deletedPages.size>=doc.numPages-1){setMsg(PLT("A PDF must contain at least one page. Restore a page before deleting another.","ملف PDF لازم يكون فيه صفحة واحدة على الأقل. رجّع صفحة قبل ما تحذف صفحة تانية."));return}deletedPages.add(pageNo);setMsg(`Page ${pageNo+1} will be excluded from the exported PDF.`)}render()};
  $("#pe-textapply",el).onclick=applyTextChange;
  $("#pe-textextract",el).onclick=extractPageText;
- $("#pe-textcancel",el).onclick=()=>{activeText=null;$("#pe-textvalue",el).value="";$("#pe-textcount",el).textContent="Select a text block";el.querySelectorAll(".pe-textitem").forEach(x=>x.classList.remove("on"))};
+ $("#pe-textcancel",el).onclick=()=>{activeText=null;$("#pe-textvalue",el).value="";$("#pe-textcount",el).textContent=PLTXT("Select a text block");el.querySelectorAll(".pe-textitem").forEach(x=>x.classList.remove("on"))};
  document.addEventListener("keydown",ev=>{
   if(!el.isConnected)return;
   if(ev.key==="Delete"||ev.key==="Backspace"){if(sel){ev.preventDefault();$("#pe-del",el).click()}}
@@ -567,7 +567,7 @@ let peArKit=null;
 const peArLoad=async()=>{
  if(peArKit)return peArKit;
  if(!window.fontkit)await loadJS("https://cdn.jsdelivr.net/npm/@pdf-lib/fontkit@1.1.1/dist/fontkit.umd.min.js","fontkit");
- const bytes=new Uint8Array(await (await fetch("fonts/NotoNaskhArabic-Regular.ttf")).arrayBuffer());
+ const bytes=new Uint8Array(await (await fetch("/fonts/NotoNaskhArabic-Regular.ttf")).arrayBuffer());
  peArKit={fk:window.fontkit.create(bytes),bytes:bytes};
  return peArKit;
 };
@@ -863,10 +863,10 @@ const mountOCR=host=>{
  host.append(ocr);
  const ocrStatus=ocr.querySelector(".pv-ocr-status"),ocrBar=ocr.querySelector(".pv-ocr-progress"),ocrArea=ocr.querySelector(".pv-ocr-result");
  const ocrSay=t=>ocrStatus.textContent=t;
- const loadOCR=()=>window.PPOCR?Promise.resolve(window.PPOCR):new Promise((resolve,reject)=>{const sc=document.createElement("script");sc.src="tools-impl-13.js";sc.onload=()=>window.PPOCR?resolve(window.PPOCR):reject(Error("OCR engine failed to initialize"));sc.onerror=()=>reject(Error("Could not load the OCR engine. Check your internet connection."));document.head.append(sc)});
+ const loadOCR=()=>window.PPOCR?Promise.resolve(window.PPOCR):new Promise((resolve,reject)=>{const sc=document.createElement("script");sc.src="/tools-impl-13.js";sc.onload=()=>window.PPOCR?resolve(window.PPOCR):reject(Error("OCR engine failed to initialize"));sc.onerror=()=>reject(Error("Could not load the OCR engine. Check your internet connection."));document.head.append(sc)});
  const parseOCRPages=(spec,total)=>{if(!spec.trim())return Array.from({length:total},(_,i)=>i+1);const out=new Set();for(const part of spec.split(",")){const m=part.trim().match(/^(\d+)(?:\s*-\s*(\d+))?$/);if(!m)throw Error("Invalid page range. Use formats such as 1-5,8.");const a=+m[1],b=+(m[2]||m[1]);if(a<1||b<a||b>total)throw Error(`Page range must be between 1 and ${total}.`);for(let n=a;n<=b;n++)out.add(n)}return [...out].sort((a,b)=>a-b)};
  const ocrInput=document.createElement("input");ocrInput.type="file";ocrInput.accept="application/pdf,.pdf";ocrInput.hidden=true;ocrInput.setAttribute("aria-label","Choose PDF for OCR");
- const choose=document.createElement("button");choose.type="button";choose.textContent="Choose PDF for OCR";choose.addEventListener("click",()=>ocrInput.click());
+ const choose=document.createElement("button");choose.type="button";choose.textContent=PLTXT("Choose PDF for OCR");choose.addEventListener("click",()=>ocrInput.click());
  ocr.querySelector("div:nth-child(2)").append(choose,ocrInput);
  let ocrFile=null,ocrBusy=false;
  const pdfInputs=[...el.querySelectorAll('input[type=file]')].filter(i=>/pdf/i.test(i.accept||"")||/pdf/i.test(i.name||""));

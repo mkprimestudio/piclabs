@@ -69,7 +69,7 @@ const say=lab=>{
  const fs=inp.files?[...inp.files]:[];
  if(!fs.length){lab.removeAttribute("data-has");out.textContent="";lab.removeAttribute("title");return}
  const total=fs.reduce((n,f)=>n+(f.size||0),0);
- out.textContent=fs.length>1?`${fs.length} ${T("files","ملفات")} · ${kb(total)}`:fs[0].name;
+ out.textContent=fs.length>1?(T(fs.length+" files","عدد الملفات: "+fs.length)+" · "+kb(total)):fs[0].name;
  lab.setAttribute("data-has","1");
  lab.setAttribute("title",fs.map(f=>f.name).join("\n"));
 };
@@ -145,6 +145,7 @@ const enhance=()=>{
  s.querySelectorAll('input[type="file"]').forEach(inp=>{
   if(inp.dataset.plp)return;
   if(inp.dataset.noPick)return;
+  if(inp.multiple&&inp.hasAttribute("data-pl-append"))stickyMulti(inp);
   const lab=inp.closest("label");
   /* the add-text editors already have a designed picker of their own */
   if(lab&&lab.classList.contains("ts-pick"))return;
@@ -175,6 +176,69 @@ const start=()=>{
   });
  }).observe(document.documentElement,{attributes:true,attributeFilter:["lang","dir"]});
 };
+
+
+/* ---------- multi-file pickers: a second pick adds, it does not replace ----------
+   The browser hands a fresh FileList to every selection, so a tool that reads
+   input.files at Run time only ever saw the last pick. Keep every pick in a
+   DataTransfer, show the list, and let each file be taken back out. */
+const stickyMulti=inp=>{
+ if(inp.dataset.plpm)return;
+ inp.dataset.plpm="1";
+ try{new DataTransfer()}catch(e){return}
+ let acc=[];
+ const lab=inp.closest(".pl-pick")||inp.closest("label");
+ const host=(lab&&lab.parentElement)||inp.parentElement;
+ let box=null;
+ const paint=()=>{
+  if(!box){
+   box=document.createElement("div");
+   box.className="pl-multi";
+   box.setAttribute("data-noi18n","");
+   box.style.cssText="margin:8px 0 0;display:grid;gap:6px;font:600 12.5px/1.3 var(--font-ui,system-ui,sans-serif)";
+   if(host&&lab)host.insertBefore(box,lab.nextSibling);
+   else if(inp.parentElement)inp.parentElement.append(box);
+  }
+  box.innerHTML="";
+  acc.forEach((f,i)=>{
+   const row=document.createElement("div");
+   row.style.cssText="display:flex;align-items:center;gap:8px;background:#0000000d;border:1px solid #00000014;border-radius:10px;padding:6px 10px";
+   const n=document.createElement("span");
+   n.style.cssText="overflow:hidden;text-overflow:ellipsis;white-space:nowrap";
+   n.textContent=(i+1)+". "+f.name;
+   const sz=document.createElement("em");
+   sz.style.cssText="font-style:normal;opacity:.65;flex:none";
+   sz.textContent=kb(f.size||0);
+   const b=document.createElement("button");
+   b.type="button";
+   b.textContent="×";
+   b.title=T("Remove this file","شيل الملف ده");
+   b.setAttribute("aria-label",T("Remove "+f.name,"شيل "+f.name));
+   b.style.cssText="margin-inline-start:auto;border:0;background:transparent;cursor:pointer;font-size:16px;line-height:1;color:#b42318;padding:2px 4px";
+   b.onclick=()=>{acc.splice(i,1);sync();inp.dispatchEvent(new Event("pl-selection-change"));(box.querySelectorAll("button")[i]||box.querySelector("button")||inp).focus();};
+   row.append(n,sz,b);
+   box.append(row);
+  });
+  box.hidden=acc.length===0;
+ };
+ const sync=()=>{
+  try{
+   const dt=new DataTransfer();
+   acc.forEach(f=>dt.items.add(f));
+   inp.files=dt.files;
+  }catch(e){}
+  paint();
+  if(lab)say(lab);
+ };
+ inp.addEventListener("change",()=>{
+  const add=inp.files?[...inp.files]:[];
+  if(!add.length)return;
+  acc.push(...add);
+  sync();
+  inp.dispatchEvent(new Event("pl-selection-change"));
+ },true);
+};
+
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start);
 else start();
 window.PLPICK={enhance};

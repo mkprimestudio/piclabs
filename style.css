@@ -20,8 +20,10 @@ nav.top{margin-left:auto;display:flex;gap:18px;font-size:.95rem;color:var(--mute
 .hero h1{font-size:clamp(2.3rem,6.4vw,4.6rem);font-weight:800;max-width:15ch}
 .hero p{font-size:1.15rem;color:var(--mute);max-width:46ch;margin:18px 0 28px}
 .search{position:relative;max-width:640px}
-.search input{width:100%;font:inherit;font-size:1.1rem;padding:16px 18px 16px 50px;border:2px solid var(--ink);border-radius:var(--r);background:var(--panel);color:var(--ink);box-shadow:5px 5px 0 var(--brand)}
+.search input{width:100%;font:inherit;font-size:1.1rem;padding:16px 18px 16px 50px;border:2px solid var(--ink);border-radius:var(--r);background:var(--panel);color:var(--ink);box-shadow:5px 5px 0 var(--brand);text-overflow:ellipsis}
+.search input::placeholder{text-overflow:ellipsis}
 .search svg{position:absolute;left:17px;top:19px;width:20px;height:20px;stroke:var(--mute);fill:none;stroke-width:2}
+.search input:not(:placeholder-shown)~kbd{display:none}
 .search kbd{position:absolute;right:14px;top:16px;font:.8rem monospace;border:1px solid var(--line);border-radius:5px;padding:2px 7px;color:var(--mute)}
 .results{position:absolute;left:0;right:0;top:calc(100% + 12px);background:var(--panel);border:1px solid var(--line);border-radius:var(--r);max-height:360px;overflow:auto;z-index:4;box-shadow:0 12px 30px rgba(0,0,0,.14)}
 .results a{display:block;padding:10px 16px;border-bottom:1px solid var(--line)}.results a:last-child{border:0}
@@ -85,6 +87,8 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:12px 30px;justify-content:space-bet
 .tcard .body{display:flex;flex-direction:column;gap:7px;padding:14px 16px 16px;flex:1}
 .tcard .meta{display:flex;align-items:center;gap:8px;font-size:.74rem;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--card-mute)}
 .tcard .feat{background:var(--card-badge-bg);color:var(--card-badge-ink);border-radius:999px;padding:2px 9px;letter-spacing:.05em}
+/* light mode: the badge ink stays the same pink family but dark enough to read on white (4.5:1+) */
+html[data-theme=light] .tcard .feat,html:not([data-theme=dark]) .tcard .feat{color:#a80f4a}
 .tcard .head{display:flex;align-items:center;gap:10px}
 .tcard .ic{width:34px;height:34px;flex:0 0 auto;border-radius:9px;display:grid;place-items:center;background:color-mix(in srgb,var(--cat) 15%,var(--card-bg));color:var(--cat)}
 .tcard .ic svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
@@ -191,7 +195,9 @@ html[dir=rtl] .featcard{direction:rtl}
 html[dir=rtl] .cshead{direction:rtl}
 html[dir=rtl] .cscount i{transform:scaleX(-1)}
 html[dir=rtl] header.top .wrap{direction:rtl}
-html[dir=rtl] .search input{direction:rtl;padding-right:46px;padding-left:50px}
+html[dir=rtl] .search input{direction:rtl;padding-right:50px;padding-left:46px}
+html[dir=rtl] .search svg{left:auto;right:17px}
+html[dir=rtl] .search kbd{right:auto;left:14px}
 html[dir=rtl] .open span{display:inline-block;transform:scaleX(-1)}
 .setpanel[hidden]{display:none!important}
 /* Tool panels follow the chosen language. Each block still resolves its own
@@ -255,7 +261,7 @@ footer .contact a:hover{color:var(--ink)}
  50%{transform:translate3d(var(--dx,12px),var(--dy,-10px),0)}
  100%{transform:translate3d(0,0,0)}
 }
-@media(max-width:760px){
+@media(max-width:760px){.search kbd{display:none}
  .herowords span{opacity:.065}
  .herowords span:nth-child(n+4){display:none}
  .herowords{
@@ -437,7 +443,7 @@ html[lang="ar"] p,html[lang="ar"] li,html[lang="ar"] dd,html[lang="ar"] .facts,h
 html[lang="ar"] :is(.tcard .meta,.tcard .feat,.csnum,.ftag,.setrow>span,.live b,.pl-lang button){letter-spacing:0;text-transform:none}
 html[lang="ar"] .tcard .meta,html[lang="ar"] .csnum,html[lang="ar"] .ftag,html[lang="ar"] .setrow>span{font-weight:400}
 /* the drifting decorative words are Latin and read as a glitch behind Arabic text */
-html[lang="ar"] .herowords{display:none}
+html[lang="ar"] .herowords span{letter-spacing:0}
 /* logical properties: the same rule now works in both directions */
 .facts span:before{margin-inline-end:8px}
 nav.top{margin-inline-start:auto;margin-left:0}
@@ -462,3 +468,213 @@ nav.top{gap:16px}
 .qs{margin:12px 0 0;gap:8px}
 .facts{gap:8px 20px;margin-top:24px}
 html[lang="ar"] .qchip,html[lang="ar"] .pl-install-btn{letter-spacing:0}
+
+
+/* ===== 2026-12-14 k205: compact categories, privacy badges, mobile nav ===== */
+.pb{display:inline-flex;align-items:center;gap:5px;font-size:.72rem;font-weight:700;line-height:1;padding:5px 9px;border-radius:999px;border:1px solid var(--line);background:var(--soft);color:var(--mute);white-space:nowrap;flex:0 0 auto}
+.pb-d{width:7px;height:7px;border-radius:50%;background:currentColor;flex:0 0 auto}
+.pb-local{color:var(--ok);border-color:color-mix(in srgb,var(--ok) 38%,var(--line));background:color-mix(in srgb,var(--ok) 11%,var(--panel))}
+.pb-text,.pb-net{color:var(--warn);border-color:color-mix(in srgb,var(--warn) 38%,var(--line));background:color-mix(in srgb,var(--warn) 11%,var(--panel))}
+.hero p{max-width:52ch}
+.facts span:before{margin-inline-end:8px;margin-right:0}
+.facts{gap:8px 18px}
+.ccgrid{grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.ccard{display:flex;flex-direction:column;gap:11px;padding:14px;border:1px solid var(--line);border-radius:16px;background:var(--panel);min-width:0}
+.ccard:hover{border-color:color-mix(in srgb,var(--cat) 45%,var(--line))}
+.cchead{display:flex;align-items:center;gap:11px;text-decoration:none;color:inherit;min-width:0}
+.cchead .cic{width:40px;height:40px;border-radius:12px;background:var(--tile,var(--cat))}
+.cchead .cic svg{width:21px;height:21px}
+.cchead b{display:block;font-size:1rem;font-weight:700;line-height:1.2;overflow-wrap:break-word}
+.cchead em{font-style:normal;font-size:.8rem;color:var(--mute);font-weight:600;font-variant-numeric:tabular-nums}
+.cclist{list-style:none;margin:0;padding:8px 0 0;display:grid;gap:1px;border-top:1px dashed var(--line)}
+.cclist a{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px;min-height:44px;border-radius:9px;text-decoration:none;color:inherit;font-size:.92rem;font-weight:600;line-height:1.3}
+.cclist a:hover,.cclist a:focus-visible{background:color-mix(in srgb,var(--cat) 9%,var(--panel))}
+.cclist span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.ccall{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;padding:10px 12px;margin-top:auto;border:1px solid color-mix(in srgb,var(--cat) 32%,var(--line));border-radius:11px;text-decoration:none;color:color-mix(in srgb,var(--cat) 70%,var(--ink));font-weight:700;font-size:.88rem;line-height:1.25}
+.ccall:hover,.ccall:focus-visible{background:color-mix(in srgb,var(--cat) 9%,var(--panel))}
+html[dir=rtl] .ccall span{display:inline-block;transform:scaleX(-1)}
+.mulist li a{grid-template-columns:auto auto minmax(0,1fr) auto}
+.navall{display:inline-flex;align-items:center;gap:6px;font:inherit;font-size:.95rem;font-weight:600;color:inherit;background:none;border:0;cursor:pointer;padding:9px 10px;border-radius:9px;min-height:44px}
+.navall:hover{background:var(--soft)}
+.navall svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;transition:transform .15s}
+.navall[aria-expanded=true] svg{transform:rotate(180deg)}
+.burger{display:none;flex-direction:column;justify-content:center;gap:4px;width:44px;height:44px;padding:0;border:1px solid var(--line);border-radius:10px;background:var(--panel);cursor:pointer}
+.burger span{display:block;width:18px;height:2px;margin:0 auto;border-radius:2px;background:var(--ink);transition:transform .15s,opacity .15s}
+.burger[aria-expanded=true] span:nth-child(1){transform:translateY(6px) rotate(45deg)}
+.burger[aria-expanded=true] span:nth-child(2){opacity:0}
+.burger[aria-expanded=true] span:nth-child(3){transform:translateY(-6px) rotate(-45deg)}
+header.top .navdraw .wrap{display:block;height:auto;padding-top:14px;padding-bottom:18px}
+.navdraw{position:fixed;inset-inline:0;top:60px;bottom:0;background:var(--panel);border-bottom:1px solid var(--line);box-shadow:0 22px 44px -30px rgba(10,14,25,.7);z-index:60;overflow:auto;overscroll-behavior:contain}
+.navdraw[hidden]{display:none}
+.ndhead{font-size:.78rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin:14px 0 4px}
+.ndcats{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:4px;padding-bottom:10px}
+@media(min-width:820px){.ndcats{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}}
+.ndcats a{display:flex;align-items:center;gap:9px;padding:9px 10px;min-height:44px;border-radius:10px;text-decoration:none;color:inherit;font-weight:600;font-size:.94rem}
+.ndcats a:hover,.ndcats a:focus-visible{background:var(--soft)}
+.ndic{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:color-mix(in srgb,var(--cat) 15%,var(--panel));color:var(--cat);flex:0 0 auto}
+.ndic svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ndcats em{margin-inline-start:auto;font-style:normal;font-size:.78rem;color:var(--mute);font-variant-numeric:tabular-nums}
+.ndlinks{display:flex;flex-wrap:wrap;gap:6px 18px;padding:10px 0 16px;border-top:1px solid var(--line);font-weight:600}
+.ndlinks a{min-height:44px;display:inline-flex;align-items:center;padding:4px 0}
+@media(max-width:820px){.burger{display:flex}nav.top .hide{display:none}.navall{display:none}}
+.results a{padding:11px 15px}
+.results .rrow{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.results small{display:block;color:var(--mute);font-size:.82rem;margin-top:4px;line-height:1.35}
+.rcat{font-weight:700;color:color-mix(in srgb,var(--cat,var(--brand)) 65%,var(--ink))}
+.howlist{display:grid;gap:10px;margin:0;padding:0;list-style:none;max-width:none}
+.howlist li{padding:13px 15px;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--mute);font-size:.96rem;line-height:1.6}
+.howlist b{color:var(--ink)}
+.prow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px}
+footer.foot-main{border-top:1px solid var(--line);margin-top:44px;padding:26px 0 22px}
+.foot-seo{border-top:0;margin-top:0;padding:8px 0 34px;font-size:.88rem}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+.qchip{min-height:44px;display:inline-flex;align-items:center}
+.ctile,.ccard,.tcard,.mulist li a{outline-offset:3px}
+@media(max-width:430px){
+ .hero{padding:34px 0 26px}
+ .hero h1{font-size:clamp(1.85rem,8.4vw,2.4rem);max-width:none}
+ .hero p{font-size:1.02rem;margin:12px 0 20px}
+ .search input{font-size:1rem;padding:14px 14px 14px 44px}
+ .search svg{left:14px;top:17px}
+ .facts{font-size:.9rem}
+ .ccgrid{grid-template-columns:1fr}
+ .howlist li{font-size:.94rem}
+ .qchip{font-size:.86rem;padding:9px 12px}
+}
+html,body{overflow-x:hidden}\n.dcard .dname,.dcard .ddesc{display:block}\n.dcard .ddesc{margin-top:4px;font-size:.92rem;color:var(--mute)}
+
+.tcard h2{font-size:1.02rem;font-weight:700;margin:0;line-height:1.25}
+.pl-build{opacity:1!important;font-size:12px!important;color:var(--mute)!important}
+/* header row alignment (k224h) — one 40px control line, one gap scale, logo pinned to the start.
+   Two things were off before: `nav.top{margin-inline-start:auto;margin-left:0}` let margin-left:0
+   cancel the auto margin, so nav + language + gear sat packed against the logo instead of the end
+   of the row; and the text links stretched to the 44px nav height, which put their text ~9px above
+   the All tools button and the EN/AR pill. Every header control is now the same 40px tall box,
+   centred on the 60px row. */
+header.top .wrap{display:flex;align-items:center;gap:10px;height:60px}
+header.top .logo{margin-inline-end:auto;margin-inline-start:0;align-self:center}
+nav.top{margin:0;display:flex;align-items:center;gap:4px;height:40px;font-size:.95rem;color:var(--mute)}
+nav.top > a,nav.top > .navall{display:inline-flex;align-items:center;justify-content:center;height:40px;min-height:0;padding:0 10px;border-radius:9px;line-height:1;font-size:.95rem;font-weight:500;color:var(--mute);white-space:nowrap}
+nav.top > .navall{font-weight:600;color:var(--ink);gap:6px}
+.pl-lang{height:40px;padding:0 3px;align-items:center}
+.pl-lang button{height:32px;padding:0 9px;display:inline-flex;align-items:center;justify-content:center}
+.gear{width:40px;height:40px;margin-inline-start:0;margin-left:0}
+.burger{width:40px;height:40px}
+@media(max-width:820px){nav.top{display:none}}
+@media(max-width:600px){header.top .wrap{gap:8px}}
+
+/* k240 — one quiet line under the hero buttons: the Google Play app, for visitors on a
+   platform the hero button does not cover (Mac, Linux, iOS). */
+.pl-playline{display:inline-flex;align-items:center;gap:8px;margin:12px 0 22px;
+ font-size:.95rem;font-weight:600;color:var(--ink);text-decoration:none}
+.pl-playline svg{width:16px;height:16px;flex:none}
+.pl-playline .u{border-bottom:2px solid var(--brand);padding-bottom:1px}
+.pl-playline:hover .u{border-bottom-color:var(--ink)}
+@media(max-width:600px){.pl-playline{margin:10px 0 18px;font-size:.92rem}}
+
+/* mobile: quick search chips stay light and compact, not button-sized (desktop unchanged) */
+@media(max-width:600px){
+  .qs{gap:6px;margin:10px 0 0}
+  .qchip{font-size:.76rem;padding:5px 9px;min-height:32px;border-radius:8px;background:transparent;color:var(--mute);font-weight:400}
+  .qchip:hover{background:transparent;border-color:var(--line);color:var(--mute)}
+}
+
+/* home hero lead: smaller than the title, still comfortable to read */
+.hero p.hero-lead{font-size:1.06rem}
+@media(max-width:600px){ .hero p.hero-lead{font-size:.94rem;line-height:1.65;margin:12px 0 18px} }
+
+/* mobile: compact the hero so the first tool row clears the fold at 390x844 (desktop untouched) */
+@media(max-width:600px){
+  .hero{padding:14px 0 10px}
+  .hero h1{font-size:1.6rem;line-height:1.16}
+  .hero p.hero-lead{font-size:.88rem;line-height:1.5;margin:8px 0 10px}
+  .search input{font-size:1rem;padding:11px 14px 11px 44px}
+  .search svg{top:14px}
+  .search kbd{top:11px}
+  .qs{gap:4px;margin:8px 0 0}
+  .qchip{font-size:.72rem;padding:4px 8px;min-height:26px}
+  .hbtns{gap:8px;margin:0 0 4px}
+  .hbtns .hbtn,.hbtns .pl-install-btn{font-size:.88rem;padding:8px 14px;min-height:40px;box-shadow:2px 2px 0 var(--line)}
+  .hbtns + .pl-install-note{margin:4px 0 8px!important;font-size:.78rem;line-height:1.35}
+  .pl-playline{margin:6px 0 10px;font-size:.84rem}
+  .facts{font-size:.85rem;gap:6px 14px;margin-top:10px}
+}
+
+/* mobile: tighten section rhythm so the first tools row clears the 844px fold */
+@media(max-width:600px){
+  .hero{padding:8px 0 6px}
+  .hero h1{font-size:1.5rem;line-height:1.14}
+  .hbtns{gap:6px}
+  .hbtns .hbtn,.hbtns .pl-install-btn{font-size:.82rem;padding:7px 11px;min-height:38px}
+  .hbtns + .pl-install-note{margin:2px 0 6px!important;font-size:.74rem;line-height:1.3}
+  .pl-playline{margin:4px 0 8px;font-size:.82rem}
+  .facts{font-size:.8rem;gap:4px 12px;margin-top:8px}
+  .block{padding:14px 0}
+  #used h2{font-size:1.25rem;margin:0 0 6px}
+  #used p{margin:0 0 8px;font-size:.88rem;line-height:1.45}
+  .pvlist{font-size:.84rem;gap:6px 14px}
+}
+
+/* mobile: second pass on the pre-fold stack (spacing only) */
+@media(max-width:600px){
+  .hero{padding:4px 0 4px}
+  .search input{padding:9px 14px 9px 44px}
+  .search svg{top:12px}
+  .search kbd{top:9px}
+  .hbtns + .pl-install-note{margin:0 0 4px!important;font-size:.7rem;line-height:1.25}
+  .pl-playline{margin:2px 0 6px;font-size:.8rem}
+  .facts{font-size:.78rem;margin-top:6px;gap:4px 10px}
+  .block{padding:10px 0}
+  #privacy-strip{padding:8px 0 10px}
+  .pvlist{font-size:.8rem;gap:2px 12px;line-height:1.35}
+  #used h2{margin:0 0 4px}
+  #used p{margin:0 0 6px}
+}
+
+/* mobile: final trim of the pre-fold stack */
+@media(max-width:600px){
+  .block{padding:8px 0}
+  #privacy-strip{padding:6px 0 8px}
+  .pvlist{line-height:1.3;gap:1px 10px}
+  #used h2{font-size:1.15rem;margin:0 0 2px}
+  #used p{font-size:.84rem;margin:0 0 4px}
+  #mostused{margin-top:2px}
+}
+
+/* mobile: with the privacy strip gone the first tool row clears the fold comfortably */
+
+/* share button */
+.pl-share{position:relative;display:inline-block;margin:10px 0 4px}
+.pl-share-btn{border:1px solid #d8d4cc;background:#fff;color:#1b1b1b;border-radius:999px;padding:8px 16px;font:inherit;font-size:.92rem;cursor:pointer}
+.pl-share-btn:hover{border-color:#2b4eff;color:#2b4eff}
+.pl-share-menu[hidden]{display:none!important}
+.pl-share-menu{position:absolute;z-index:40;top:calc(100% + 6px);inset-inline-start:0;background:#fff;border:1px solid #e2ded6;border-radius:12px;box-shadow:0 10px 26px rgba(20,20,40,.14);padding:8px;display:flex;flex-direction:column;gap:6px;min-width:170px}
+.pl-share-menu a,.pl-share-copy{display:block;text-align:start;padding:7px 10px;border-radius:8px;color:#1b1b1b;text-decoration:none;font-size:.92rem;background:none;border:0;cursor:pointer;font-family:inherit}
+.pl-share-menu a:hover,.pl-share-copy:hover{background:#f2f0ea;color:#2b4eff}
+
+.dcard{display:block;max-width:560px;padding:18px 20px;border:2px solid var(--ink);border-radius:var(--r);background:var(--panel);box-shadow:5px 5px 0 var(--brand);text-decoration:none;color:inherit}
+.dcard:hover,.dcard:focus-visible{box-shadow:5px 5px 0 var(--brand),0 0 0 2px var(--brand)}
+.dcard .dname{font-weight:700;font-size:1.05rem}
+
+@media(min-width:1100px){.ccgrid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+
+@media(max-width:430px){.hero{padding:30px 0 26px}.hero p{margin:14px 0 22px}}
+
+.stage.is-over{outline:2px dashed var(--brand);outline-offset:8px}
+.pl-drop-hint{margin:6px 0 0;font-size:.9rem;color:var(--mute)}
+.stage #go[disabled]{opacity:.55;cursor:not-allowed}
+.pl-rangeval{display:inline-block;font-weight:700;color:var(--ink);font-size:.85rem}
+#fl input[type=range]{width:100%;min-width:90px;accent-color:var(--brand)}
+.stage .pl-drop-hint{margin:6px 0 0;font-size:.85rem;line-height:1.5;color:var(--mute);text-align:start;max-width:56ch}
+
+/* merge PDF: the file order, with the buttons that move a file up or down */
+.pl-ord{display:grid;gap:6px;text-align:start;margin:0 0 4px}
+.pl-ord-row{display:flex;align-items:center;gap:10px;justify-content:space-between;border:1px solid var(--line);border-radius:10px;padding:6px 10px;background:var(--panel)}
+.pl-ord-nm{font-size:.9rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pl-ord-btns{display:flex;gap:4px}
+.pl-ord-btns button{font:inherit;line-height:1;padding:4px 9px;border:1px solid var(--line);border-radius:8px;background:var(--bg);cursor:pointer}
+.pl-ord-btns button[disabled]{opacity:.4;cursor:default}
+
+/* prompt cards: example image (16:9) instead of the icon circle */
+.pc-img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:12px;margin:0 0 8px;background:var(--line)}
+.pc-lab{display:block;font-size:.72rem;letter-spacing:.04em;text-transform:uppercase;color:var(--mute);margin:0 0 8px}

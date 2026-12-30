@@ -12,9 +12,9 @@ I["cv-builder"]=el=>{
   const KEY="piclabs-cv-v1";
   const pageLang=()=>{
     try{
-      if(document.documentElement.lang==="ar")return "ar";
       if(/^\/ar(\/|$)/.test(location.pathname))return "ar";
-      if(localStorage.getItem("pl_lang")==="ar")return "ar";
+      const docLang=document.documentElement.getAttribute("lang");
+      if(docLang)return docLang==="ar"?"ar":"en";
     }catch(e){}
     return "en";
   };
@@ -172,11 +172,11 @@ overflow-wrap:break-word;text-align:start}
 .cvb .cvb-photo-acts button.cvb-danger{background:transparent;border-color:color-mix(in srgb,var(--err,#b3261e) 40%,var(--cvb-edge));color:var(--err,#b3261e)}
 @page{size:A4;margin:14mm}
 @media print{
-  header.top,footer,.crumbs,.pagehead,.seo-about,.more-h,#related,.cvb-top,#form,.cvb .cvb-acts,.cvb-note{display:none!important}
-  html,body{background:#fff!important}
+  body:has(.cvb-stage) header.top,body:has(.cvb-stage) footer,body:has(.cvb-stage) .crumbs,body:has(.cvb-stage) .pagehead,body:has(.cvb-stage) .seo-about,body:has(.cvb-stage) .more-h,body:has(.cvb-stage) #related,body:has(.cvb-stage) .cvb-top,body:has(.cvb-stage) #form,body:has(.cvb-stage) .cvb .cvb-acts,body:has(.cvb-stage) .cvb-note{display:none!important}
+  html:has(.cvb-stage),body:has(.cvb-stage){background:#fff!important}
   body{margin:0!important}
-  main.wrap{max-width:none!important;margin:0!important;padding:0!important}
-  .stage,.stage.cvb-stage{border:0!important;padding:0!important;margin:0!important;background:#fff!important;display:block!important;box-shadow:none!important}
+  body:has(.cvb-stage) main.wrap{max-width:none!important;margin:0!important;padding:0!important}
+  body:has(.cvb-stage) .stage{border:0!important;padding:0!important;margin:0!important;background:#fff!important;display:block!important;box-shadow:none!important}
   .cvb,.cvb-grid{display:block!important;gap:0!important;max-width:none!important}
   .cvb #preview{position:static!important;display:block!important;min-height:0!important;box-shadow:none!important;border:0!important;border-radius:0!important;padding:0!important;margin:0!important;max-width:none!important;width:auto!important}
   .cvb #preview h3{break-after:avoid;page-break-after:avoid}
@@ -789,8 +789,6 @@ refresh();
   const pageDir=()=>PAGE_LANG==="ar"?"rtl":"ltr";
   const syncDir=()=>{
     wrap.dir=storedLang()==="ar"?"rtl":"ltr";
-    document.documentElement.lang=PAGE_LANG;
-    document.documentElement.dir=pageDir();
   };
   syncDir();
   const langBtn=document.getElementById("lang");
